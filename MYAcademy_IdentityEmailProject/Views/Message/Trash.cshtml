@@ -1,0 +1,274 @@
+﻿@model List<MYAcademy_IdentityEmailProject.Entities.Message>
+
+@{
+    ViewData["Title"] = "Çöp Kutusu";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+
+<style>
+    .trash-container {
+        padding: 25px;
+    }
+
+    .trash-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+        .trash-header h2 {
+            font-weight: 700;
+            color: #343a40;
+            margin-bottom: 5px;
+        }
+
+        .trash-header p {
+            color: #7a7f85;
+            margin: 0;
+        }
+
+    .trash-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.04);
+        border: 1px solid #eee;
+    }
+
+    .trash-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .trash-table th {
+            color: #8a8f98;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+        }
+
+        .trash-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f1f1;
+            vertical-align: middle;
+            color: #444;
+        }
+
+        .trash-table tbody tr:hover {
+            background-color: #fafbff;
+        }
+
+    .trash-subject {
+        font-weight: 600;
+        color: #343a40;
+    }
+
+    .trash-date {
+        color: #8a8f98;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .trash-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+        .trash-actions form {
+            margin: 0;
+        }
+
+    .restore-btn {
+        background: #e8f7ef;
+        color: #198754;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+        .restore-btn:hover {
+            background: #198754;
+            color: #fff;
+        }
+
+    .permanent-delete-btn {
+        background: #fff0f0;
+        color: #dc3545;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+        .permanent-delete-btn:hover {
+            background: #dc3545;
+            color: #fff;
+        }
+
+    .trash-empty {
+        text-align: center;
+        padding: 70px 20px;
+    }
+
+        .trash-empty i {
+            font-size: 55px;
+            color: #d6d9df;
+            margin-bottom: 20px;
+        }
+
+        .trash-empty h4 {
+            font-weight: 600;
+            color: #444;
+        }
+
+        .trash-empty p {
+            color: #8a8f98;
+        }
+
+    .trash-count {
+        background: #fff0f0;
+        color: #dc3545;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    @@media(max-width: 992px) {
+        .trash-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .trash-table {
+            min-width: 850px;
+        }
+    }
+
+    @@media(max-width: 576px) {
+        .trash-container {
+            padding: 15px;
+        }
+
+        .trash-card {
+            padding: 12px;
+        }
+    }
+</style>
+
+<div class="trash-container">
+
+    <div class="trash-header">
+        <div>
+            <h2><i class="fas fa-trash-alt me-2"></i>Çöp Kutusu</h2>
+            <p>Silinen mesajlarını buradan yönetebilirsin.</p>
+        </div>
+
+        <span class="trash-count">
+            @Model.Count mesaj
+        </span>
+    </div>
+
+    <div class="trash-card">
+
+        @if (Model.Any())
+        {
+            <div class="trash-table-wrapper">
+                <table class="trash-table">
+                    <thead>
+                        <tr>
+                            <th>Gönderen</th>
+                            <th>Alıcı</th>
+                            <th>Konu</th>
+                            <th>Tarih</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.SenderEmail</td>
+
+                                <td>@item.ReceiverEmail</td>
+
+                                <td>
+                                    <span class="trash-subject">
+                                        @(string.IsNullOrEmpty(item.Subject)
+                                            ? "(Konu yok)"
+                                            : item.Subject)
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="trash-date">
+                                        @item.SendDate.ToString("dd.MM.yyyy HH:mm")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="trash-actions">
+
+                                        <form asp-controller="Message"
+                                              asp-action="RestoreMessage"
+                                              method="post">
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@item.MessageId" />
+
+                                            <button type="submit"
+                                                    class="restore-btn">
+                                                <i class="fas fa-undo me-1"></i>
+                                                Geri Yükle
+                                            </button>
+                                        </form>
+
+                                        <form asp-controller="Message"
+                                              asp-action="PermanentDeleteMessage"
+                                              method="post"
+                                              onsubmit="return confirm('Bu mesaj kalıcı olarak silinsin mi?');">
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@item.MessageId" />
+
+                                            <button type="submit"
+                                                    class="permanent-delete-btn">
+                                                <i class="fas fa-trash me-1"></i>
+                                                Kalıcı Sil
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="trash-empty">
+                <i class="fas fa-trash-alt"></i>
+
+                <h4>Çöp kutusu boş</h4>
+
+                <p>Şu anda çöp kutusunda herhangi bir mesaj bulunmuyor.</p>
+            </div>
+        }
+
+    </div>
+</div>

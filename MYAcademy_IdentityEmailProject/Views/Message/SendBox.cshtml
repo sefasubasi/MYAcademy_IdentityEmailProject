@@ -1,14 +1,381 @@
 ﻿@model List<MYAcademy_IdentityEmailProject.Entities.Message>
+
 @{
-    Layout = null;
+    Layout = "~/Views/MessageLayout/Index.cshtml";
 }
 
-@foreach(var item in Model)
-{
-    <tr>
-        <td>@item.ReceiverEmail</td>
-        <td>@item.Subject</td>
-        <td>@item.SendDate.ToString("dd.MM.yyyy HH:mm")</td>
+<style>
+    .sendbox-container {
+        margin: 35px auto;
+        background: white;
+        border-radius: 22px;
+        box-shadow: 0 8px 30px rgba(50, 50, 100, 0.06);
+        padding: 30px;
+        color: #34364f;
+    }
 
-    </tr>
-}
+        .sendbox-container .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .sendbox-container .page-title {
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .sendbox-container .page-subtitle {
+            color: #9295ad;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .sendbox-container .stat-badge {
+            background: #f0edff;
+            color: #8174d9;
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .sendbox-container .search-box {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+            .sendbox-container .search-box i {
+                position: absolute;
+                left: 15px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #9da1b8;
+            }
+
+            .sendbox-container .search-box input {
+                padding-left: 42px;
+                height: 45px;
+                border-radius: 12px;
+                border: 1px solid #e7e8f1;
+            }
+
+                .sendbox-container .search-box input:focus {
+                    box-shadow: none;
+                    border-color: #8b7fd6;
+                }
+
+        .sendbox-container .table {
+            vertical-align: middle;
+        }
+
+            .sendbox-container .table thead th {
+                color: #9295ad;
+                font-size: 13px;
+                font-weight: 600;
+                border-bottom: 1px solid #ececf4;
+                padding: 15px;
+                white-space: nowrap;
+            }
+
+            .sendbox-container .table tbody td {
+                padding: 17px 15px;
+                border-bottom: 1px solid #f0f1f6;
+                font-size: 14px;
+            }
+
+            .sendbox-container .table tbody tr {
+                transition: 0.2s;
+            }
+
+                .sendbox-container .table tbody tr:hover {
+                    background: #f8f7ff;
+                }
+
+        .sendbox-container .receiver {
+            font-weight: 600;
+            color: #41435c;
+        }
+
+        .sendbox-container .subject {
+            color: #646781;
+        }
+
+        .sendbox-container .date {
+            color: #9295ad;
+            white-space: nowrap;
+        }
+
+        .sendbox-container .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9295ad;
+        }
+
+            .sendbox-container .empty-state i {
+                font-size: 50px;
+                color: #c5c1ee;
+                margin-bottom: 15px;
+                display: block;
+            }
+
+            .sendbox-container .empty-state h5 {
+                color: #50526b;
+                font-weight: 600;
+            }
+
+        .sendbox-container .message-row {
+            cursor: pointer;
+        }
+
+    @@media (max-width: 768px) {
+        .sendbox-container {
+            padding: 20px;
+            margin: 15px;
+        }
+
+            .sendbox-container .table {
+                min-width: 600px;
+            }
+
+            .sendbox-container .page-title {
+                font-size: 21px;
+            }
+    }
+</style>
+
+<div class="sendbox-container">
+
+    <div class="page-header">
+
+        <div>
+            <div class="page-title">
+                <i class="bi bi-send me-2 text-primary"></i>
+                Gönderilenler
+            </div>
+
+            <div class="page-subtitle">
+                Gönderdiğiniz mesajları burada görüntüleyebilirsiniz.
+            </div>
+        </div>
+
+        <span class="stat-badge">
+            @Model.Count mesaj
+        </span>
+
+    </div>
+
+    <div class="search-box">
+        <i class="bi bi-search"></i>
+
+        <input type="text"
+               id="searchInput"
+               class="form-control"
+               placeholder="Alıcı veya konu ara..." />
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+
+            <table class="table" id="messageTable">
+
+                <thead>
+                    <tr>
+                        <th>Alıcı</th>
+                        <th>Konu</th>
+                        <th>Gönderim Tarihi</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr class="message-row"
+                            data-detail-url="@Url.Action("Detail", "Message", new { id = item.MessageId })">
+
+                            <td class="receiver">
+                                <i class="bi bi-person-circle me-2 text-secondary"></i>
+                                @item.ReceiverEmail
+                            </td>
+
+                            <td class="subject">
+                                @item.Subject
+                            </td>
+
+                            <td class="date">
+                                <i class="bi bi-clock me-1"></i>
+                                @item.SendDate.ToString("dd.MM.yyyy HH:mm")
+                            </td>
+
+                            <td class="text-end">
+
+                                <form asp-controller="Message"
+                                      asp-action="DeleteMessage"
+                                      method="post"
+                                      class="delete-form">
+
+                                    <input type="hidden" name="id" value="@item.MessageId" />
+                                    <input type="hidden" name="returnUrl" value="@Url.Action("SendBox", "Message")" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            title="Mesajı sil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-send"></i>
+            <h5>Henüz gönderilmiş mesajınız yok</h5>
+            <p>Gönderdiğiniz mesajlar burada görüntülenecek.</p>
+        </div>
+    }
+
+</div>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="messageDetailModal" tabindex="-1">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
+        <div class="modal-content border-0 rounded-4 shadow">
+
+            <div class="modal-header border-0">
+                <h5 class="modal-title">
+                    <i class="bi bi-envelope-open me-2 text-primary"></i>
+                    Mesaj Detayı
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body" id="messageDetailContent">
+
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-3 text-muted">Mesaj yükleniyor...</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Mesaj detay popup
+    document.querySelectorAll(".message-row").forEach(row => {
+
+        row.addEventListener("click", async function () {
+
+            const url = this.dataset.detailUrl;
+
+            const modalElement = document.getElementById("messageDetailModal");
+            const content = document.getElementById("messageDetailContent");
+
+            content.innerHTML = `
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary"></div>
+                        <p class="mt-3 text-muted">Mesaj yükleniyor...</p>
+                    </div>`;
+
+            const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+            modal.show();
+
+            try {
+
+                const response = await fetch(url, {
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Mesaj yüklenemedi.");
+                }
+
+                const html = await response.text();
+
+                content.innerHTML = html;
+
+            }
+            catch (error) {
+
+                content.innerHTML = `
+                        <div class="alert alert-danger">
+                            Mesaj yüklenirken bir hata oluştu.
+                        </div>`;
+
+            }
+
+        });
+
+    });
+
+
+    // Silme işlemi
+    document.querySelectorAll(".delete-form").forEach(form => {
+
+        form.addEventListener("click", function (e) {
+            e.stopPropagation();
+        });
+
+        form.addEventListener("submit", function (e) {
+
+            e.stopPropagation();
+
+            if (!confirm("Bu mesajı silmek istediğinize emin misiniz?")) {
+                e.preventDefault();
+            }
+
+        });
+
+    });
+
+
+    // Arama
+    const searchInput = document.getElementById("searchInput");
+
+    searchInput.addEventListener("input", function () {
+
+        const searchValue = this.value.toLowerCase();
+
+        document.querySelectorAll("#messageTable tbody tr")
+            .forEach(row => {
+
+                const text = row.innerText.toLowerCase();
+
+                row.style.display =
+                    text.includes(searchValue) ? "" : "none";
+
+            });
+
+    });
+
+</script>

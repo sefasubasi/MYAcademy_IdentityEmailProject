@@ -133,6 +133,12 @@ namespace MYAcademy_IdentityEmailProject.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeletedByReceiver")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeletedBySender")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsFavorite")
                         .HasColumnType("bit");
 

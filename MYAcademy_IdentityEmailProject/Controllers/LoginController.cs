@@ -40,7 +40,128 @@ namespace MYAcademy_IdentityEmailProject.Controllers
         {
             return View();
         }
+        [HttpGet]
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(string username, string email)
+        {
+            var user = await _userManager.FindByNameAsync(username);
 
+            if (user == null || !string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Error"] = "Kullanıcı adı veya e-posta bilgileri eşleşmedi.";
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+
+            TempData["Success"] = "Bilgiler eşleşti.";
+
+            HttpContext.Session.SetString("ForgotPasswordUserId", user.Id);
+
+            user.ValidCode = RandomNumberGenerator.GetInt32(100000, 1000000);
+            user.ValidCodeExpiration = DateTime.UtcNow.AddMinutes(5);
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (!result.Succeeded)
+            {
+                TempData["Error"] = "Doğrulama kodu oluşturulamadı.";
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+
+            await SendVerificationEmail(user);
+
+            return RedirectToAction(nameof(VerifyForgotPasswordCode));
+
+        }
+        [HttpGet]
+        public IActionResult VerifyForgotPasswordCode()
+        {
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerifyForgotPasswordCode(int code)
+        {
+            var userId = HttpContext.Session.GetString("ForgotPasswordUserId");
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                TempData["Error"] = "İşlem süresi doldu. Tekrar deneyiniz.";
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null ||
+                 user.ValidCode != code ||
+                 user.ValidCodeExpiration == null ||
+                 user.ValidCodeExpiration < DateTime.UtcNow)
+            {
+                TempData["Error"] = "Kod hatalı veya süresi dolmuş.";
+                return RedirectToAction(nameof(VerifyForgotPasswordCode));
+            }
+
+            return RedirectToAction(nameof(ResetPassword));
+        }
+
+        [HttpGet]
+        public IActionResult ResetPassword()
+        {
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(string newPassword, string confirmPassword)
+        {
+            if (newPassword != confirmPassword)
+            {
+                TempData["Error"] = "Şifreler eşleşmiyor.";
+                return View();
+            }
+
+            var userId = HttpContext.Session.GetString("ForgotPasswordUserId");
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                TempData["Error"] = "İşlem süresi doldu. Tekrar deneyiniz.";
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null)
+            {
+                TempData["Error"] = "Kullanıcı bulunamadı.";
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
+
+            if (!result.Succeeded)
+            {
+                TempData["Error"] = string.Join(" ", result.Errors.Select(e => e.Description));
+                return View();
+            }
+
+            user.ValidCode = 0;
+            user.ValidCodeExpiration = null;
+            await _userManager.UpdateAsync(user);
+
+            HttpContext.Session.Remove("ForgotPasswordUserId");
+
+            TempData["Success"] = "Sifreniz Basariyle Degisti.";
+
+            return RedirectToAction(nameof(SignIn));
+        }
+        
+
+       
         [HttpPost]
         public async Task<IActionResult> SignIn(UserLoginViewModel userLoginViewModel)
         {
@@ -259,6 +380,24 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             smtpClient.Authenticate(senderEmail, password);
             smtpClient.Send(mimeMessage);
             smtpClient.Disconnect(true);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user != null)
+            {
+                user.EmailConfirmed = false;
+                await _userManager.UpdateAsync(user);
+            }
+
+            await _signInManager.SignOutAsync();
+
+            HttpContext.Session.Clear();
+
+            return RedirectToAction("SignIn", "Login");
         }
     }
 }

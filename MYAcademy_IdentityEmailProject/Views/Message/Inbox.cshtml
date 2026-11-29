@@ -234,16 +234,36 @@
            seçim ve yıldız/okundu işlemleri tarayıcıda yapılır.
            ====================================================================== */
         (() => {
-            const { $, $$, showToast, setBadge } = window.Mailora;
+            const { $, $$, setBadge } = window.Mailora;
+
+            // Inbox'a özel toast: ortak Layout toast şablonundaki {text} sorununu bypass eder.
+            function inboxToast(text, icon = 'bi-info-circle') {
+                let host = document.getElementById('inboxToastHost');
+                if (!host) {
+                    host = document.createElement('div');
+                    host.id = 'inboxToastHost';
+                    host.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:10px;';
+                    document.body.appendChild(host);
+                }
+                const toast = document.createElement('div');
+                toast.style.cssText = 'display:flex;align-items:center;gap:10px;background:#2f3045;color:#fff;padding:14px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:14px;max-width:min(90vw,520px);';
+                const iconEl = document.createElement('i');
+                iconEl.className = 'bi ' + icon;
+                const messageEl = document.createElement('span');
+                messageEl.textContent = text;
+                toast.append(iconEl, messageEl);
+                host.appendChild(toast);
+                setTimeout(() => toast.remove(), 3200);
+            }
 
             /* Backend action'ları hazır olunca URL'leri girin (POST, AntiForgery token otomatik eklenir).
                Boş bırakılırsa işlemler yalnızca arayüzde uygulanır.
                Gönderilen alanlar: star → id, starred | read/unread/delete → ids (çoklu) */
             const ENDPOINTS = {
-                star: '',   // ör. '/Inbox/ToggleStar'
-                read: '',   // ör. '/Inbox/MarkAsRead'
-                unread: '',   // ör. '/Inbox/MarkAsUnread'
-                delete: ''    // ör. '/Inbox/Delete'
+                star: '',
+                read: '',
+                unread: '',
+                delete: '@Url.Action("DeleteMessage", "Message")'
             };
             const PER_PAGE = 10;
 
@@ -314,8 +334,8 @@
                 const unread = rows().filter(r => isOn(r, 'unread')).length;
                 const starred = rows().filter(r => isOn(r, 'starred')).length;
                 const sub = $('#inboxSub');
-                sub.textContent = `totalmesaj{sub.dataset.email ? ' · ' + sub.dataset.email : ''}`;
-                ('#unreadPill').textContent = `{unread} okunmamış`;
+                sub.textContent = `${total} mesaj${sub.dataset.email ? ' · ' + sub.dataset.email : ''}`;
+                $('#unreadPill').textContent = `${unread} okunmamış`;
                 setBadge('badgeInbox', unread);
                 setBadge('badgeStarred', starred);
 
@@ -328,11 +348,11 @@
                 const pc = pageCount(all.length);
                 const start = all.length ? (state.page - 1) * PER_PAGE + 1 : 0;
                 const end = Math.min(state.page * PER_PAGE, all.length);
-                ('#rangeInfo').textContent = `{start}–${end} / ${all.length} mesaj`;
-
+                $('#rangeInfo').textContent = `${start}–${end} / ${all.length} mesaj`;
                 let html = `<button type="button" data-p="prev" ${state.page === 1 ? 'disabled' : ''} aria-label="Önceki"><i class="bi bi-chevron-left"></i></button>`;
-                for (let i = 1; i <= pc; i++) html += `<button type="button" data-p="i"class="{i === state.page ? 'active' : ''}">${i}</button>`;
-                html += `<button type="button" data-p="next" ${state.page === pc ? 'disabled' : ''} aria-label="Sonraki"><i class="bi bi-chevron-right"></i></button>`;
+                for (let i = 1; i <= pc; i++) {
+                    html += `<button type="button" data-p="${i}" class="${i === state.page ? 'active' : ''}">${i}</button>`;
+                } html += `<button type="button" data-p="next" ${state.page === pc ? 'disabled' : ''} aria-label="Sonraki"><i class="bi bi-chevron-right"></i></button>`;
                 $('#pager').innerHTML = html;
             }
 
@@ -346,7 +366,9 @@
                 };
                 const chips = [['all', 'Tümü'], ['unread', 'Okunmamış'], ['starred', 'Yıldızlı'], ['attach', 'Ekli']];
                 let html = chips.map(([k, t]) =>
-                    `<button type="button" class="chip state.filter===k?'active':''"data-filter="{k}">t<spanclass="n">{c[k]}</span></button>`
+                    `<button type="button" class="chip ${state.filter === k ? 'active' : ''}" data-filter="${k}">
+                        ${t} <span class="n">${c[k]}</span>
+                    </button>`
                 ).join('');
                 if (state.label) {
                     html += `<button type="button" class="chip active" data-clear-label="1"><i class="bi bi-tag-fill"></i> ${window.Mailora.escapeHtml(state.label)} <i class="bi bi-x"></i></button>`;
@@ -361,7 +383,7 @@
                 const all = $('#checkAll');
                 all.checked = ids.length > 0 && onPage === ids.length;
                 all.indeterminate = onPage > 0 && onPage < ids.length;
-                ('#selInfo').textContent = n ? `{n} mesaj seçildi` : 'Tümünü seç';
+                $('#selInfo').textContent = n ? `${n} mesaj seçildi` : 'Tümünü seç';
                 ['#bulkRead', '#bulkUnread', '#bulkDelete'].forEach(s => { $(s).disabled = !n; });
             }
 
@@ -389,10 +411,10 @@
                 setStar(r, on);
                 btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
                 render();
-                showToast(on ? 'Mesaj yıldızlandı.' : 'Yıldız kaldırıldı.', on ? 'bi-star-fill' : 'bi-star');
+                inboxToast(on ? 'Mesaj yıldızlandı.' : 'Yıldız kaldırıldı.', on ? 'bi-star-fill' : 'bi-star');
                 post(ENDPOINTS.star, { id: rowId(r), starred: on }).catch(() => {
                     setStar(r, !on); render();
-                    showToast('İşlem kaydedilemedi.', 'bi-exclamation-circle');
+                    inboxToast('İşlem kaydedilemedi.', 'bi-exclamation-circle');
                 });
             }
 
@@ -403,40 +425,38 @@
                 targets.forEach(r => setUnread(r, unread));
                 state.checked.clear();
                 render();
-                showToast(`${ids.length} mesaj ${unread ? 'okunmadı' : 'okundu'} olarak işaretlendi.`, unread ? 'bi-envelope' : 'bi-envelope-open');
+                inboxToast(`${ids.length} mesaj ${unread ? 'okunmadı' : 'okundu'} olarak işaretlendi.`, unread ? 'bi-envelope' : 'bi-envelope-open');
                 post(unread ? ENDPOINTS.unread : ENDPOINTS.read, { ids }).catch(() => {
                     targets.forEach((r, i) => setUnread(r, before[i])); render();
-                    showToast('İşlem kaydedilemedi.', 'bi-exclamation-circle');
+                    inboxToast('İşlem kaydedilemedi.', 'bi-exclamation-circle');
                 });
             }
 
             // Silme: 5 sn "Geri Al" imkânı, sonra sunucuya gönderilir
-            function deleteRows(ids) {
+            async function deleteRows(ids) {
                 const targets = rows().filter(r => ids.includes(rowId(r)));
                 if (!targets.length) return;
-                targets.forEach(r => { r.dataset.removed = '1'; state.checked.delete(rowId(r)); });
-                render();
 
-                let undone = false;
-                showToast(targets.length > 1 ? `${targets.length} mesaj çöp kutusuna taşındı.` : 'Mesaj çöp kutusuna taşındı.', 'bi-trash3', {
-                    label: 'Geri Al',
-                    onClick: () => {
-                        undone = true;
-                        targets.forEach(r => delete r.dataset.removed);
-                        render();
-                        showToast('İşlem geri alındı.', 'bi-arrow-counterclockwise');
-                    }
-                });
+                try {
+                    await post(ENDPOINTS.delete, { ids: targets.map(rowId) });
 
-                setTimeout(() => {
-                    if (undone) return;
-                    post(ENDPOINTS.delete, { ids: targets.map(rowId) })
-                        .then(() => targets.forEach(r => r.remove()))
-                        .catch(() => {
-                            targets.forEach(r => delete r.dataset.removed); render();
-                            showToast('Mesajlar silinemedi.', 'bi-exclamation-circle');
-                        });
-                }, 5200);
+                    targets.forEach(r => {
+                        r.remove();
+                        state.checked.delete(rowId(r));
+                    });
+
+                    render();
+
+                    inboxToast(
+                        targets.length > 1
+                            ? `${targets.length} mesaj çöp kutusuna taşındı.`
+                            : 'Mesaj çöp kutusuna taşındı.',
+                        'bi-trash3'
+                    );
+
+                } catch (error) {
+                    inboxToast('Mesajlar silinemedi.', 'bi-exclamation-circle');
+                }
             }
 
             

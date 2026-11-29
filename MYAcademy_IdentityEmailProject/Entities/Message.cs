@@ -12,5 +12,7 @@
         public bool IsFavorite { get; set; }
         public int CategoryId { get; set; }
         public Category Category{ get; set; }
+        public bool IsDeletedBySender { get; set; }
+        public bool IsDeletedByReceiver { get; set; }
     }
 }

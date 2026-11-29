@@ -175,12 +175,6 @@
     }
     terms.addEventListener('change', () => paintTerms(false));
 
-    // Giriş Yap bağlantısı (Login ayrı bir sayfa olacak)
-    $$('[data-login-link]').forEach(a => a.addEventListener('click', e => {
-        e.preventDefault();
-        toast('Giriş sayfası', 'Login ekranı ayrı bir sayfa olarak hazırlanacak.', 'info', 'bi-box-arrow-in-right');
-    }));
-
     /* ---------- KVKK modal ---------- */
     const modal = $('#kvkkModal'), body = $('#kvkkBody');
     let lastFocus = null;
@@ -287,8 +281,7 @@
                   <button type="button" class="btn-primary-x" style="margin-top:0" data-login-link><span class="lbl">Giriş Yap</span><i class="bi bi-arrow-right"></i></button>
                   <button type="button" class="btn-ghost" style="width:100%;margin-top:10px" id="resendBtn"><i class="bi bi-arrow-repeat"></i> Doğrulama e-postasını tekrar gönder</button>
                 </div>`;
-        $('[data-login-link]', $('#registerView')).addEventListener('click', () =>
-            toast('Giriş sayfası', 'Login ekranı ayrı bir sayfa olarak hazırlanacak.', 'info', 'bi-box-arrow-in-right'));
+        
         $('#resendBtn').addEventListener('click', e => {
             const b = e.currentTarget;
             b.disabled = true;

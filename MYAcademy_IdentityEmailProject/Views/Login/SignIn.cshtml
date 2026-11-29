@@ -232,7 +232,9 @@
             </div>
 
             <div class="extra-links">
-                <a href="#">Şifremi Unuttum</a>
+                <a asp-controller="Login" asp-action="ForgotPassword">
+                    Şifremi Unuttum?
+                </a>
             </div>
 
             <button type="submit" class="login-btn">
@@ -253,3 +255,17 @@
 </body>
 </html>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Başarılı!',
+            text: '@TempData["Success"]',
+            confirmButtonText: 'Tamam',
+            confirmButtonColor: '#4f46e5'
+        });
+    </script>
+}
