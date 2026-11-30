@@ -3,7 +3,8 @@
 @using System.Security.Claims
 @using Microsoft.AspNetCore.Mvc.Rendering
 @{
-    ViewData["Title"] = "Yeni Mesaj";
+    var isReply = Model?.Subject?.StartsWith("Re:", StringComparison.OrdinalIgnoreCase) == true;
+    ViewData["Title"] = isReply ? "Yanıtla" : "Yeni Mesaj";
     ViewData["ActiveMenu"] = "compose";        // Sidebar'daki data-page="compose" / data-menu="compose" linkini aktif yapar
     Layout = "~/Views/MessageLayout/Index.cshtml";
 
@@ -14,9 +15,25 @@
     var userEmail = User.FindFirstValue(ClaimTypes.Email) ?? "";
 
     // Sunucu tarafı (ModelState) hataları
-    string ErrClass(string key) => ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0 ? "has-error" : "";
-    string? ErrText(string key) => ViewData.ModelState.TryGetValue(key, out var e) ? e.Errors.FirstOrDefault()?.ErrorMessage : null;
-    var generalError = ErrText(string.Empty);   // ModelState.AddModelError("", "...") ile eklenen genel hata
+    string ErrClass(string key)
+    {
+        var state = ViewData?.ModelState;
+        if (state == null || !state.TryGetValue(key, out var entry))
+            return string.Empty;
+
+        return entry?.Errors?.Count > 0 ? "has-error" : string.Empty;
+    }
+
+    string? ErrText(string key)
+    {
+        var state = ViewData?.ModelState;
+        if (state == null || !state.TryGetValue(key, out var entry))
+            return null;
+
+        return entry?.Errors?.FirstOrDefault()?.ErrorMessage;
+    }
+
+    var generalError = ErrText(string.Empty);
 }
 
 <style>
@@ -78,17 +95,16 @@
 
     <div class="cmp-head">
         <div>
-            <h1>Yeni Mesaj</h1>
-            <p>Yeni bir e-posta oluşturun ve gönderin</p>
+            <h1>@(isReply ? "Yanıtla" : "Yeni Mesaj")</h1>
+            <p>@(isReply ? "Bu mesaja yanıt yazın" : "Yeni bir e-posta oluşturun ve gönderin")</p>
         </div>
         <div class="cmp-status" id="cmpStatus" data-state="empty" aria-live="polite">
             <span class="sdot"></span><span class="stext">Yeni mesaj</span>
         </div>
     </div>
 
-    @* Controller adınız farklıysa asp-controller ekleyin: asp-controller="Message" *@
-    <form class="cmp-card" id="cmpForm" asp-action="Create" method="post" novalidate autocomplete="off">
-
+    <form class="cmp-card" id="cmpForm" method="post" asp-action="CreateMessage" novalidate autocomplete="off">
+        <input type="hidden" asp-for="MessageId" />
         <!-- Alıcı, kategori & konu -->
         <div class="cmp-fields">
             <div class="cmp-row">
@@ -192,14 +208,34 @@
             </div>
             <input type="hidden" asp-for="MessageDetail" id="cmpContent">
             <div class="cmp-counter" id="cmpCounter">0 kelime · 0 karakter</div>
-            <div class="cmp-err">@ErrText(nameof(Model.MessageDetail))</div>
+            <div class="cmp-err"></div>
         </div>
 
         <!-- Alt işlem çubuğu -->
         <div class="cmp-actions">
-            <button type="submit" class="btn-send" id="cmpSend"><span class="lbl"><i class="bi bi-send-fill"></i> Mesajı Gönder</span></button>
-            <button type="button" class="btn-soft danger" id="cmpClear"><i class="bi bi-x-circle"></i> Temizle</button>
-            <span class="cmp-hint"><span class="kbd-s">Ctrl</span> + <span class="kbd-s">Enter</span> ile gönder</span>
+            <button type="submit" class="btn-send" id="cmpSend">
+                <span class="lbl">
+                    <i class="bi bi-send-fill"></i> Mesajı Gönder
+                </span>
+            </button>
+
+            <button type="submit"
+                    class="btn-soft"
+                    id="cmpDraft"
+                    formaction="@((Model?.MessageId ?? 0) > 0
+                    ? Url.Action("UpdateDraft", "Message")
+                    : Url.Action("SaveDraft", "Message"))"
+                    formnovalidate>
+                <i class="bi bi-file-earmark"></i> Taslak olarak kaydet
+            </button>
+
+            <button type="button" class="btn-soft danger" id="cmpClear">
+                <i class="bi bi-x-circle"></i> Temizle
+            </button>
+
+            <span class="cmp-hint">
+                <span class="kbd-s">Ctrl</span> + <span class="kbd-s">Enter</span> ile gönder
+            </span>
         </div>
     </form>
 
@@ -271,7 +307,7 @@
             function updateCounter() {
                 const text = editor.innerText.replace(/ /g, ' ').trim();
                 const words = text ? text.split(/\s+/).length : 0;
-                ('#cmpCounter').textContent = `{words.toLocaleString('tr-TR')} kelime · ${text.length.toLocaleString('tr-TR')} karakter`;
+                $('#cmpCounter').textContent = `${words.toLocaleString('tr-TR')} kelime · ${text.length.toLocaleString('tr-TR')} karakter`;
             }
 
             editor.addEventListener('input', () => { syncContent(); updateCounter(); clearFieldError($('#rowBody')); markDirty(); });
@@ -308,7 +344,7 @@
                 editor.focus(); restoreSelection();
                 const sel = window.getSelection();
                 if (!sel.rangeCount || sel.isCollapsed || !editor.contains(sel.anchorNode)) {
-                    document.execCommand('insertHTML', false, `<a href="escapeHtml(url)">{escapeHtml(raw)}</a>&nbsp;`);
+                    document.execCommand('insertHTML', false, `<a href="${escapeHtml(url)}">${escapeHtml(raw)}</a>&nbsp;`);
                 } else {
                     document.execCommand('createLink', false, url);
                 }
@@ -324,7 +360,7 @@
                 STATE_CMDS.forEach(c => {
                     let on = false;
                     if (inEditor) { try { on = document.queryCommandState(c); } catch (e) { on = false; } }
-                    (`[data-cmd="{c}"]`, tb)?.classList.toggle('active', on);
+                    tb.querySelector(`[data-cmd="${c}"]`)?.classList.toggle('active', on);
                 });
                 let block = '';
                 if (inEditor) { try { block = String(document.queryCommandValue('formatBlock') || '').toLowerCase().replace(/[<>]/g, ''); } catch (e) { block = ''; } }
@@ -332,7 +368,7 @@
             }
 
             function togglePop(name, btn) {
-                const pop = (`[data-pop-for="{name}"]`);
+                const pop = $(`[data-pop-for="${name}"]`);
                 const willOpen = !pop.classList.contains('show');
                 closePops();
                 if (!willOpen) return;
@@ -400,15 +436,40 @@
                 closePops();
                 to.value = to.value.trim();
                 syncContent();
-                if (sending) { e.preventDefault(); return; }
-                if (!validate()) { e.preventDefault(); showToast('Lütfen işaretli alanları kontrol edin.', 'bi-exclamation-circle'); return; }
 
-                sending = true; dirty = false;
+                if (sending) {
+                    e.preventDefault();
+                    return;
+                }
+
+                // Taslak kaydında normal mesaj doğrulaması uygulanmaz.
+                if (e.submitter?.id === 'cmpDraft') {
+                    sending = true;
+                    dirty = false;
+
+                    const draftBtn = $('#cmpDraft');
+                    draftBtn.disabled = true;
+                    draftBtn.innerHTML = '<span class="spin"></span> Kaydediliyor…';
+
+                    updateStatus();
+                    return;
+                }
+
+                // Normal mesaj gönderiminde doğrulama devam eder.
+                if (!validate()) {
+                    e.preventDefault();
+                    showToast('Lütfen işaretli alanları kontrol edin.', 'bi-exclamation-circle');
+                    return;
+                }
+
+                sending = true;
+                dirty = false;
+
                 const btn = $('#cmpSend');
                 btn.disabled = true;
                 $('.lbl', btn).innerHTML = '<span class="spin"></span> Gönderiliyor…';
+
                 updateStatus();
-                // Form normal şekilde POST edilir → Controller'daki Create(CreateMessageViewModel model)
             });
 
             /* --- Temizle (onaylı) --- */

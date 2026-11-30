@@ -1,0 +1,221 @@
+﻿@model List<MYAcademy_IdentityEmailProject.Entities.Message>
+
+@{
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+
+<style>
+    .starred-container {
+        margin: 35px auto;
+        background: #fff;
+        border-radius: 22px;
+        box-shadow: 0 8px 30px rgba(50,50,100,.06);
+        padding: 30px;
+        color: #34364f;
+    }
+
+    .starred-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .starred-title {
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .starred-subtitle {
+        color: #9295ad;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .starred-badge {
+        background: #fff5d6;
+        color: #b88700;
+        padding: 9px 15px;
+        border-radius: 30px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .starred-search {
+        position: relative;
+        margin-bottom: 25px;
+    }
+
+        .starred-search i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9da1b8;
+        }
+
+        .starred-search input {
+            padding-left: 42px;
+            height: 45px;
+            border-radius: 12px;
+            border: 1px solid #e7e8f1;
+        }
+
+            .starred-search input:focus {
+                box-shadow: none;
+                border-color: #8b7fd6;
+            }
+
+    .starred-container .table {
+        vertical-align: middle;
+    }
+
+        .starred-container .table thead th {
+            color: #9295ad;
+            font-size: 13px;
+            font-weight: 600;
+            border-bottom: 1px solid #ececf4;
+            padding: 15px;
+            white-space: nowrap;
+        }
+
+        .starred-container .table tbody td {
+            padding: 17px 15px;
+            border-bottom: 1px solid #f0f1f6;
+            font-size: 14px;
+        }
+
+        .starred-container .table tbody tr {
+            transition: .2s;
+            cursor: pointer;
+        }
+
+            .starred-container .table tbody tr:hover {
+                background: #f8f7ff;
+            }
+
+    .starred-email {
+        font-weight: 600;
+        color: #41435c;
+    }
+
+    .starred-subject {
+        color: #646781;
+    }
+
+    .starred-date {
+        color: #9295ad;
+        white-space: nowrap;
+    }
+
+    .starred-empty {
+        text-align: center;
+        padding: 60px 20px;
+        color: #9295ad;
+    }
+
+        .starred-empty i {
+            font-size: 50px;
+            color: #f3cf69;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .starred-empty h5 {
+            color: #50526b;
+            font-weight: 600;
+        }
+
+    @@media(max-width:768px) {
+        .starred-container {
+            padding: 20px;
+            margin: 15px;
+        }
+
+            .starred-container .table {
+                min-width: 650px;
+            }
+
+        .starred-title {
+            font-size: 21px;
+        }
+    }
+</style>
+
+<div class="starred-container">
+    <div class="starred-header">
+        <div>
+            <div class="starred-title"><i class="bi bi-star-fill me-2 text-warning"></i>Yıldızlı Mesajlar</div>
+            <div class="starred-subtitle">Önemli olarak işaretlediğiniz mesajlar.</div>
+        </div>
+        <span class="starred-badge">@Model.Count mesaj</span>
+    </div>
+
+    <div class="starred-search">
+        <i class="bi bi-search"></i>
+        <input type="text" id="starredSearch" class="form-control" placeholder="Gönderen, alıcı veya konu ara..." />
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table" id="starredTable">
+                <thead><tr><th>Gönderen / Alıcı</th><th>Konu</th><th>Tarih</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="starred-row" data-detail-url="@Url.Action("Detail", "Message", new { id = item.MessageId })">
+                            <td class="starred-email"><i class="bi bi-envelope me-2 text-secondary"></i>@item.SenderEmail <span class="text-muted">→</span> @item.ReceiverEmail</td>
+                            <td class="starred-subject">@item.Subject</td>
+                            <td class="starred-date"><i class="bi bi-clock me-1"></i>@item.SendDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="starred-empty"><i class="bi bi-star"></i><h5>Yıldızlı mesajınız bulunmuyor</h5><p>Inbox veya Gönderilenler üzerinden mesajları yıldızlayabilirsiniz.</p></div>
+    }
+</div>
+
+<div class="modal fade" id="messageDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0">
+                <h5 class="modal-title"><i class="bi bi-envelope-open me-2 text-primary"></i>Mesaj Detayı</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="messageDetailContent"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('starredSearch')?.addEventListener('input', function () {
+            const search = this.value.toLocaleLowerCase('tr-TR');
+            document.querySelectorAll('.starred-row').forEach(row => {
+                row.style.display = row.innerText.toLocaleLowerCase('tr-TR').includes(search) ? '' : 'none';
+            });
+        });
+
+        document.querySelectorAll('.starred-row').forEach(row => {
+            row.addEventListener('click', async function () {
+                const content = document.getElementById('messageDetailContent');
+                content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary"></div><p class="mt-3 text-muted">Mesaj yükleniyor...</p></div>';
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('messageDetailModal')).show();
+                try {
+                    const response = await fetch(this.dataset.detailUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                    if (!response.ok) throw new Error();
+                    content.innerHTML = await response.text();
+                } catch {
+                    content.innerHTML = '<div class="alert alert-danger">Mesaj yüklenirken bir hata oluştu.</div>';
+                }
+            });
+        });
+    </script>
+}

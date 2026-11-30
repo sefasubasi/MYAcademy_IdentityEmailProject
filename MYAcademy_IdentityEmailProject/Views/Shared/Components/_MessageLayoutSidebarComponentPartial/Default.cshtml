@@ -54,23 +54,22 @@
 
         <li>
             <a class="side-link"
-               href="#drafts"
-               data-page="drafts"
+               asp-controller="Message"
+               asp-action="Drafts"
                data-tip="Taslaklar">
                 <i class="bi bi-file-earmark-text"></i>
                 <span class="lbl">Taslaklar</span>
-                <span class="side-badge muted">3</span>
             </a>
         </li>
 
         <li>
             <a class="side-link"
-               href="#starred"
-               data-page="starred"
+               asp-controller="Message"
+               asp-action="StarredMessages"
+               data-page="sent"
                data-tip="Yıldızlı Mesajlar">
                 <i class="bi bi-star"></i>
                 <span class="lbl">Yıldızlı Mesajlar</span>
-                <span class="side-badge muted" id="badgeStarred"></span>
             </a>
         </li>
 

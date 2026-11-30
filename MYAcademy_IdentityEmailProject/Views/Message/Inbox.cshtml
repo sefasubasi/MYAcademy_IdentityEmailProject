@@ -110,16 +110,14 @@
                          data-id="@m.MessageId"
                          data-href="@detailUrl"
                          data-unread="@(m.IsRead ? "0" : "1")"
-                    @*    data-starred="@(m.IsStarred ? "1" : "0")"
-                         data-attach="@(m.AttachmentCount > 0 ? "1" : "0")"
-                         data-tag="@m.Label" *@
+                         data-starred="@(m.IsFavorite ? "1" : "0")"
                          data-search="@search"
                          tabindex="0" title="Mesajı aç">
                     <div class="lead">
                         <input type="checkbox" class="m-check row-check" aria-label="Seç">
-                        @*    <button class="star-btn @(m.IsStarred ? "on" : "")" type="button" aria-label="Yıldızla">
-                            <i class="bi @(m.IsStarred ? "bi-star-fill" : "bi-star")"></i>
-                        </button> *@
+                        <button class="star-btn @(m.IsFavorite ? "on" : "")" type="button" aria-label="Yıldızla" title="Yıldızla">
+                            <i class="bi @(m.IsFavorite ? "bi-star-fill" : "bi-star")"></i>
+                        </button>
                     </div>
                     <span class="avatar @AvatarColor(m.SenderEmail)">@Initials(m.SenderEmail)</span>
                     <div class="mi-sender">
@@ -260,7 +258,7 @@
                Boş bırakılırsa işlemler yalnızca arayüzde uygulanır.
                Gönderilen alanlar: star → id, starred | read/unread/delete → ids (çoklu) */
             const ENDPOINTS = {
-                star: '',
+                star: '@Url.Action("ToggleFavorite", "Message")',
                 read: '',
                 unread: '',
                 delete: '@Url.Action("DeleteMessage", "Message")'
@@ -367,8 +365,8 @@
                 const chips = [['all', 'Tümü'], ['unread', 'Okunmamış'], ['starred', 'Yıldızlı'], ['attach', 'Ekli']];
                 let html = chips.map(([k, t]) =>
                     `<button type="button" class="chip ${state.filter === k ? 'active' : ''}" data-filter="${k}">
-                        ${t} <span class="n">${c[k]}</span>
-                    </button>`
+                                ${t} <span class="n">${c[k]}</span>
+                            </button>`
                 ).join('');
                 if (state.label) {
                     html += `<button type="button" class="chip active" data-clear-label="1"><i class="bi bi-tag-fill"></i> ${window.Mailora.escapeHtml(state.label)} <i class="bi bi-x"></i></button>`;

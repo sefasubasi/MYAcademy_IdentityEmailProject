@@ -1,0 +1,341 @@
+﻿@model List<MYAcademy_IdentityEmailProject.Entities.Message>
+
+@{
+    ViewData["Title"] = "Taslaklar";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+
+<style>
+    .drafts-page {
+        max-width: 1200px;
+        margin: 32px auto;
+        padding: 0 16px;
+    }
+
+    .drafts-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+
+    .drafts-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .drafts-title-icon {
+        width: 52px;
+        height: 52px;
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        background: linear-gradient(135deg,#e8e2ff,#d8d0ff);
+        color: #7564c9;
+        font-size: 1.35rem;
+    }
+
+    .drafts-title {
+        margin: 0;
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: #292642;
+    }
+
+    .drafts-subtitle {
+        margin: 4px 0 0;
+        color: #9290a5;
+        font-size: .92rem;
+    }
+
+    .drafts-count {
+        border: 1px solid #e5e1f5;
+        background: #f5f2ff;
+        color: #7564c9;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-weight: 600;
+        font-size: .88rem;
+    }
+
+    .draft-search {
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+        .draft-search i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9b98ae;
+        }
+
+        .draft-search input {
+            width: 100%;
+            border: 1px solid #e7e5ef;
+            border-radius: 14px;
+            background: #fff;
+            padding: 12px 16px 12px 44px;
+            outline: none;
+            transition: .2s;
+        }
+
+            .draft-search input:focus {
+                border-color: #9b8ce2;
+                box-shadow: 0 0 0 4px rgba(124,105,207,.12);
+            }
+
+    .draft-card {
+        background: #fff;
+        border: 1px solid #e9e7f1;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 14px;
+        transition: transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+    }
+
+        .draft-card:hover {
+            transform: translateY(-2px);
+            border-color: #d9d2f4;
+            box-shadow: 0 10px 28px rgba(49,39,94,.08);
+        }
+
+    .draft-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .draft-subject {
+        color: #302c49;
+        font-weight: 700;
+        font-size: 1.04rem;
+        overflow-wrap: anywhere;
+    }
+
+    .draft-date {
+        color: #9996aa;
+        font-size: .82rem;
+        white-space: nowrap;
+    }
+
+    .draft-recipient {
+        color: #77758a;
+        font-size: .9rem;
+        margin-top: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .draft-preview {
+        color: #68667a;
+        margin-top: 12px;
+        line-height: 1.55;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .draft-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 9px;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid #f0eef5;
+    }
+
+    .draft-btn {
+        border-radius: 10px;
+        padding: 8px 13px;
+        font-size: .88rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: .18s;
+    }
+
+    .draft-edit {
+        border: 1px solid #e2ddf5;
+        background: #f5f2ff;
+        color: #7462c9;
+    }
+
+        .draft-edit:hover {
+            background: #e9e3ff;
+            color: #5948b3;
+        }
+
+    .draft-delete {
+        border: 1px solid #f1dddd;
+        background: #fff7f7;
+        color: #c65e68;
+    }
+
+        .draft-delete:hover {
+            background: #ffeded;
+            color: #a9434e;
+        }
+
+    .draft-empty {
+        text-align: center;
+        background: #fff;
+        border: 1px dashed #dcd8eb;
+        border-radius: 20px;
+        padding: 56px 24px;
+    }
+
+    .draft-empty-icon {
+        width: 76px;
+        height: 76px;
+        margin: 0 auto 18px;
+        border-radius: 24px;
+        background: #f2efff;
+        color: #8b7ad7;
+        display: grid;
+        place-items: center;
+        font-size: 2rem;
+    }
+
+    .draft-empty h3 {
+        color: #393550;
+        font-weight: 700;
+        font-size: 1.15rem;
+    }
+
+    .draft-empty p {
+        color: #9693a7;
+        margin: 8px 0 22px;
+    }
+
+    .draft-empty a {
+        background: #7868cc;
+        color: white;
+        border-radius: 12px;
+        padding: 11px 18px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+        .draft-empty a:hover {
+            background: #6655ba;
+        }
+
+    .draft-no-results {
+        display: none;
+        text-align: center;
+        color: #89869c;
+        padding: 30px;
+    }
+    @@media(max - width:600px) {
+        .drafts-page {
+            margin: 20px auto;
+            padding: 0 12px
+        }
+
+        .drafts-title {
+            font-size: 1.4rem
+        }
+
+        .draft-card {
+            padding: 16px
+        }
+
+        .draft-card-top {
+            flex-direction: column;
+            gap: 5px
+        }
+
+        .draft-actions {
+            justify-content: flex-start
+        }
+
+        .draft-date {
+            white-space: normal
+        }
+    }
+</style>
+
+<div class="drafts-page">
+    <div class="drafts-heading">
+        <div class="drafts-title-wrap">
+            <div class="drafts-title-icon"><i class="bi bi-file-earmark-text"></i></div>
+            <div>
+                <h2 class="drafts-title">Taslaklar</h2>
+                <p class="drafts-subtitle">Göndermeden önce kaydettiğiniz mesajlar</p>
+            </div>
+        </div>
+        <span class="drafts-count">@Model.Count taslak</span>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="draft-search">
+            <i class="bi bi-search"></i>
+            <input type="search" id="draftSearch" placeholder="Taslaklarda konu, alıcı veya içerik ara..." aria-label="Taslaklarda ara" />
+        </div>
+
+        <div id="draftList">
+            @foreach (var message in Model)
+            {
+                <div class="draft-card" data-search="@((message.Subject ?? "") + " " + (message.ReceiverEmail ?? "") + " " + (message.MessageDetail ?? ""))">
+                    <div class="draft-card-top">
+                        <div class="draft-subject">@(string.IsNullOrWhiteSpace(message.Subject) ? "(Konu yok)" : message.Subject)</div>
+                        <div class="draft-date"><i class="bi bi-clock me-1"></i>@message.SendDate.ToString("dd.MM.yyyy HH:mm")</div>
+                    </div>
+                    <div class="draft-recipient"><i class="bi bi-person me-1"></i>Alıcı: @(string.IsNullOrWhiteSpace(message.ReceiverEmail) ? "Belirtilmemiş" : message.ReceiverEmail)</div>
+                    <div class="draft-preview">@(message.MessageDetail ?? "Mesaj içeriği boş")</div>
+                    <div class="draft-actions">
+                        <a asp-action="EditDraft" asp-controller="Message" asp-route-id="@message.MessageId" class="draft-btn draft-edit"><i class="bi bi-pencil-square"></i>Düzenle</a>
+                        <form asp-action="DeleteDraft" asp-controller="Message" method="post" class="d-inline" onsubmit="return confirm('Bu taslağı silmek istediğinize emin misiniz?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@message.MessageId" />
+                            <button type="submit" class="draft-btn draft-delete"><i class="bi bi-trash3"></i>Sil</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+        <div id="draftNoResults" class="draft-no-results">Aramanızla eşleşen taslak bulunamadı.</div>
+    }
+    else
+    {
+        <div class="draft-empty">
+            <div class="draft-empty-icon"><i class="bi bi-file-earmark-plus"></i></div>
+            <h3>Henüz taslağınız yok</h3>
+            <p>Yazmaya başladığınız mesajları daha sonra göndermek üzere burada saklayabilirsiniz.</p>
+            <a asp-action="CreateMessage" asp-controller="Message"><i class="bi bi-pencil-square"></i>Yeni mesaj oluştur</a>
+        </div>
+    }
+</div>
+
+<script>
+    (() => {
+        const search = document.getElementById('draftSearch');
+        if (!search) return;
+        const cards = Array.from(document.querySelectorAll('.draft-card'));
+        const noResults = document.getElementById('draftNoResults');
+        search.addEventListener('input', () => {
+            const term = search.value.toLocaleLowerCase('tr-TR').trim();
+            let visible = 0;
+            cards.forEach(card => {
+                const matches = (card.dataset.search || '').toLocaleLowerCase('tr-TR').includes(term);
+                card.style.display = matches ? '' : 'none';
+                if (matches) visible++;
+            });
+            noResults.style.display = visible === 0 ? 'block' : 'none';
+        });
+    })();
+</script>

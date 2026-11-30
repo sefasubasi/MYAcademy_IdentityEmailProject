@@ -14,5 +14,6 @@
         public Category Category{ get; set; }
         public bool IsDeletedBySender { get; set; }
         public bool IsDeletedByReceiver { get; set; }
+        public bool IsDraft { get; set; }
     }
 }

@@ -139,6 +139,9 @@ namespace MYAcademy_IdentityEmailProject.Migrations
                     b.Property<bool>("IsDeletedBySender")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsDraft")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsFavorite")
                         .HasColumnType("bit");
 
