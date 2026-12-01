@@ -10,6 +10,22 @@ The application includes essential email management functionalities such as inbo
 
 ### Authentication
 
+## 📊 Dashboard
+
+Mailora Dashboard, kullanıcıların e-posta aktivitelerini genel bir bakışla takip edebileceği dinamik bir panel sunar. Veriler doğrudan veritabanından alınarak kullanıcıya özet bilgiler ve görsel analizler sunulur.
+
+### Dashboard Özellikleri
+
+- **İstatistik Kartları:** Gelen mesaj, gönderilen mesaj, taslak, yıldızlı mesaj ve çöp kutusu gibi verilerin özet gösterimi.
+- **Mesaj Kategorileri:** Mesajların kategorilere göre dağılımının görselleştirilmesi.
+- **Mesaj Aktivitesi:** Son 28 günlük mesaj yoğunluğunun grafik üzerinden takibi.
+- **Son Mesajlar:** Kullanıcının son mesajlarına hızlı erişim.
+- **Okunmamış Mesajlar:** Okunmamış mesajların durumunun takip edilmesi.
+
+### Dashboard Ekran Görüntüsü
+
+![Mailora Dashboard](MYAcademy_IdentityEmailProject/wwwroot/Images/dashboard.png)
+
 #### Sign In
 
 Users can securely log in to their accounts using their username and password.
