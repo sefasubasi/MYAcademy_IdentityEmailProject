@@ -10,6 +10,22 @@ The application includes essential email management functionalities such as inbo
 
 ### Authentication
 
+## 📊 Dashboard
+
+The Mailora Dashboard provides a dynamic overview of the user's email activity. All statistics are retrieved directly from the database and presented through summary cards and visual charts.
+
+### Dashboard Features
+
+- **Statistics Cards:** Overview of inbox, sent messages, drafts, starred messages, and trash.
+- **Message Categories:** Visual representation of message distribution by category.
+- **Message Activity:** Tracking message activity over the last 28 days through charts.
+- **Recent Messages:** Quick access to the user's latest messages.
+- **Unread Messages:** Monitoring unread message status.
+
+### Dashboard Screenshot
+
+![Mailora Dashboard](MYAcademy_IdentityEmailProject/wwwroot/Images/dashboard.png)
+
 #### Sign In
 
 Users can securely log in to their accounts using their username and password.
