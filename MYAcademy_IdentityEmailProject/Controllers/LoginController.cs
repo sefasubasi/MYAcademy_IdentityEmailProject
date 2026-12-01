@@ -165,7 +165,14 @@ namespace MYAcademy_IdentityEmailProject.Controllers
         [HttpPost]
         public async Task<IActionResult> SignIn(UserLoginViewModel userLoginViewModel)
         {
+            if (string.IsNullOrWhiteSpace(userLoginViewModel.Username) || string.IsNullOrWhiteSpace(userLoginViewModel.Password))
+            {
+                ModelState.AddModelError("", "Kullanıcı adı ve şifre boş bırakılamaz!");
+                return View(userLoginViewModel);
+            }
+
             var user = await _userManager.FindByNameAsync(userLoginViewModel.Username);
+
 
             if(user == null)
             {

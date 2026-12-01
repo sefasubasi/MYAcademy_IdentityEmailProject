@@ -1,4 +1,62 @@
-﻿
-@{
+﻿@{
     Layout = null;
 }
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>403 - Erişim Engellendi | Mailora</title>
+    <link rel="stylesheet" href="~/css/error-pages.css" />
+</head>
+<body>
+
+    <div class="error-container">
+
+        <div class="brand">
+            mail<span>ora</span>
+        </div>
+
+        <div class="error-card">
+
+            <div class="error-icon">
+                🔒
+            </div>
+
+            <div class="error-code" style="color:#E5A65A">
+                403
+            </div>
+
+            <h1 class="error-title">
+                Erişim Engellendi
+            </h1>
+
+            <p class="error-description">
+                Bu sayfaya erişmek için gerekli yetkiye sahip değilsiniz.
+                Hesabınızın izinlerini kontrol edin veya
+                farklı bir hesapla giriş yapın.
+            </p>
+
+            <div class="error-actions">
+
+                <a href="/Home/Index" class="error-btn error-btn-primary">
+                    Ana Sayfaya Dön
+                </a>
+
+                <a href="/Login/SignIn" class="error-btn error-btn-secondary">
+                    Farklı Hesapla Giriş Yap
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="error-footer">
+            © 2026 Mailora. Tüm hakları saklıdır.
+        </div>
+
+    </div>
+
+</body>
+</html>

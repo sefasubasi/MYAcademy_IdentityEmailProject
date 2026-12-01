@@ -19,7 +19,6 @@ builder.Services.AddIdentity<AppUser, IdentityRole>()
     .AddEntityFrameworkStores<EmailContext>()
     .AddDefaultTokenProviders();
 
-
 // Session yapılandırması
 builder.Services.AddDistributedMemoryCache();
 
@@ -29,7 +28,6 @@ builder.Services.AddSession(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
-
 
 // MVC
 builder.Services.AddControllersWithViews();
@@ -45,8 +43,13 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
 app.UseRouting();
+
+app.UseStatusCodePagesWithReExecute("/ErrorPages/Page404");
+
 app.UseSession();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
