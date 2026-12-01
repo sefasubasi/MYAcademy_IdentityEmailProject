@@ -109,6 +109,29 @@ Account-related settings can be managed through the settings page.
 ![Settings](MYAcademy_IdentityEmailProject/wwwroot/Images/settings.png)
 
 ---
+### Custom Error Pages
+
+The application includes custom error pages to provide a user-friendly experience when unexpected access or navigation issues occur.
+
+- **401 – Unauthorized:** Handles unauthorized access situations.
+- **403 – Forbidden:** Displays when access to a restricted resource is denied.
+- **404 – Not Found:** Displays when the requested page or resource cannot be found.
+
+These error pages are integrated into the ASP.NET Core error handling mechanism and are triggered automatically based on HTTP status codes.
+
+| Error Code | Description |
+| --- | --- |
+| 401 | Unauthorized access |
+| 403 | Forbidden access |
+| 404 | Page or resource not found |
+
+The custom error pages help improve usability by replacing default error responses with application-specific UI pages.
+
+### Error Pages
+
+| 401 Unauthorized | 403 Forbidden | 404 Not Found |
+|---|---|---|
+| ![401](wwwroot/Images/401.png) | ![403](wwwroot/Images/403.png) | ![404](wwwroot/Images/404.png) |
 
 ## Features
 
