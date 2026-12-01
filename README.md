@@ -14,13 +14,13 @@ The application includes essential email management functionalities such as inbo
 
 Users can create a new account by providing the required registration information.
 
+![Register](MYAcademy_IdentityEmailProject/wwwroot/Images/Register.png)
+
 #### Sign In
 
 Users can securely log in to their accounts using their username and password.
 
 ![Sign In](MYAcademy_IdentityEmailProject/wwwroot/Images/signin.png)
-
-![Register](MYAcademy_IdentityEmailProject/wwwroot/Images/Register.png)
 
 #### Email Verification
 
