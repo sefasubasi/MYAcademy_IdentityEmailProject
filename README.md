@@ -1,203 +1,444 @@
-# MYAcademy Identity Email Project
+# Mailora – Email Management Application
 
-ASP.NET Core ile geliştirilmiş, kullanıcı kimlik doğrulama ve e-posta tabanlı mesajlaşma özellikleri içeren bir web uygulamasıdır.
+Mailora is a web-based email management application developed with ASP.NET Core MVC. It provides user authentication, email verification, password recovery, profile management, and email organization features through a modern and responsive interface.
 
-## Özellikler
+The application includes essential email management functionalities such as inbox, sent messages, drafts, starred messages, trash, notifications, categories, and account settings.
 
-- Kullanıcı kaydı ve giriş işlemleri
-- ASP.NET Core Identity ile kullanıcı yönetimi
-- E-posta doğrulama
-- Şifre sıfırlama ve doğrulama kodu işlemleri
-- Profil ve hesap ayarları
-- Gelen kutusu, gönderilenler, taslaklar, yıldızlı mesajlar ve çöp kutusu
-- Mesaj oluşturma, görüntüleme ve silme
-- Kategori yönetimi
-- SQL Server ve Entity Framework Core kullanımı
-- SMTP üzerinden e-posta gönderimi
+---
 
-## Kullanılan Teknolojiler
+## Screenshots
 
-- .NET 10
-- ASP.NET Core MVC ve Razor View'lar
-- ASP.NET Core Identity
-- Entity Framework Core 10
-- SQL Server / LocalDB
-- MailKit
-- Bootstrap
-- jQuery Validation
+### Authentication
 
-## Gereksinimler
+#### Sign In
+
+Users can securely log in to their accounts using their username and password.
+
+![Sign In](MYAcademy_IdentityEmailProject/wwwroot/Images/signin.png)
+
+#### Register
+
+Users can create a new account by providing the required registration information.
+
+![Register](MYAcademy_IdentityEmailProject/wwwroot/Images/Register.png)
+
+#### Email Verification
+
+Newly registered users can verify their email addresses using a verification code sent via SMTP.
+
+![Email Verification](MYAcademy_IdentityEmailProject/wwwroot/Images/verifymail.png)
+
+#### Email Verification Code
+
+![Verification Code](MYAcademy_IdentityEmailProject/wwwroot/Images/sifre1.png)
+
+#### Password Recovery
+
+Users can initiate the password recovery process when they forget their passwords.
+
+![Forgot Password](MYAcademy_IdentityEmailProject/wwwroot/Images/sifre2.png)
+
+#### Verification Code Confirmation
+
+![Verification Code Confirmation](MYAcademy_IdentityEmailProject/wwwroot/Images/sifre3.png)
+
+#### Verification Code Entry
+
+![Verification Code Entry](MYAcademy_IdentityEmailProject/wwwroot/Images/sifre4.png)
+
+#### Reset Password
+
+Users can set a new password after completing the verification process.
+
+![Reset Password](MYAcademy_IdentityEmailProject/wwwroot/Images/sifre5.png)
+
+---
+
+## Email Management
+
+### Inbox
+
+Users can view and manage incoming emails through the inbox interface.
+
+![Inbox](MYAcademy_IdentityEmailProject/wwwroot/Images/inbox.png)
+
+### Sent Messages
+
+Users can access messages they have sent.
+
+![Sent Messages](MYAcademy_IdentityEmailProject/wwwroot/Images/send.png)
+
+### Drafts
+
+Messages that are not yet sent can be saved and managed as drafts.
+
+![Drafts](MYAcademy_IdentityEmailProject/wwwroot/Images/draft.png)
+
+### Starred Messages
+
+Important messages can be marked as starred for quick access.
+
+![Starred Messages](MYAcademy_IdentityEmailProject/wwwroot/Images/stars.png)
+
+### Trash
+
+Deleted messages can be managed from the trash. Users can restore messages or permanently delete them.
+
+![Trash](MYAcademy_IdentityEmailProject/wwwroot/Images/trash.png)
+
+---
+
+## Account Management
+
+### Notifications
+
+Users can view notifications related to their accounts and email activities.
+
+![Notifications](MYAcademy_IdentityEmailProject/wwwroot/Images/notification.png)
+
+### Profile
+
+Users can view and manage their personal account information.
+
+![Profile](MYAcademy_IdentityEmailProject/wwwroot/Images/profil.png)
+
+### Settings
+
+Account-related settings can be managed through the settings page.
+
+![Settings](MYAcademy_IdentityEmailProject/wwwroot/Images/settings.png)
+
+---
+
+## Features
+
+### Authentication and Security
+
+- User registration and login
+- ASP.NET Core Identity integration
+- Email verification
+- Verification code-based authentication flows
+- Forgot password functionality
+- Secure password reset process
+- Account and profile management
+
+### Email Management
+
+- Inbox management
+- Sent messages
+- Draft management
+- Starred messages
+- Trash management
+- Email detail view
+- Message creation
+- Message deletion and restoration
+- Message categorization
+
+### User Interface
+
+- Modern and responsive user interface
+- Sidebar-based navigation
+- Notification interface
+- Profile management screens
+- Account settings
+- Organized email management layout
+
+### Email Services
+
+- SMTP-based email sending
+- Email verification codes
+- Password recovery email workflow
+
+---
+
+## Technologies Used
+
+| Technology | Description |
+|---|---|
+| .NET 10 | Application development platform |
+| ASP.NET Core MVC | Web application architecture |
+| Razor Views | Dynamic UI rendering |
+| ASP.NET Core Identity | Authentication and user management |
+| Entity Framework Core 10 | ORM and database management |
+| SQL Server | Relational database |
+| SQL Server LocalDB | Local development database |
+| MailKit | SMTP-based email communication |
+| Bootstrap | Responsive UI framework |
+| jQuery Validation | Client-side form validation |
+| HTML5 | Web structure |
+| CSS3 | Styling |
+| JavaScript | Client-side interactions |
+
+---
+
+## Project Architecture
+
+The application follows an MVC-based architecture with Entity Framework Core for database operations and ASP.NET Core Identity for user authentication and account management.
+
+### Main Components
+
+- **Controllers:** Handle application requests and application workflows.
+- **Entities:** Represent application data models.
+- **Context:** Contains the Entity Framework Core database context.
+- **Models:** Contains view models and application models.
+- **Views:** Razor-based UI pages.
+- **ViewComponents:** Reusable UI components.
+- **wwwroot:** Contains static assets such as CSS, JavaScript, images, libraries, and uploaded files.
+
+---
+
+## Project Structure
+
+```text
+MYAcademy_IdentityEmailProject/
+│
+├── Context/
+│   └── EmailContext.cs
+│
+├── Controllers/
+│   ├── AccountController.cs
+│   ├── ErrorPagesController.cs
+│   ├── HomeController.cs
+│   ├── LoginController.cs
+│   ├── MessageController.cs
+│   ├── MessageLayout.cs
+│   └── RegisterController.cs
+│
+├── Entities/
+│   ├── AppUser.cs
+│   ├── Category.cs
+│   └── Message.cs
+│
+├── Migrations/
+│
+├── Models/
+│
+├── ViewComponents/
+│
+├── Views/
+│   ├── Home/
+│   ├── Login/
+│   ├── Message/
+│   ├── MessageLayout/
+│   ├── Register/
+│   └── Shared/
+│
+├── wwwroot/
+│   ├── css/
+│   ├── Images/
+│   ├── js/
+│   ├── lib/
+│   ├── uploads/
+│   └── favicon.ico
+│
+├── appsettings.json
+├── appsettings.Development.json
+├── Program.cs
+└── MYAcademy_IdentityEmailProject.csproj
+```
+
+---
+
+## Requirements
+
+Before running the project, make sure you have installed:
 
 - .NET 10 SDK
-- Visual Studio 2026 veya güncel bir .NET IDE'si
-- SQL Server LocalDB veya SQL Server
-- SMTP destekleyen bir e-posta hesabı
-- Migration komutları için `dotnet-ef` aracı
+- Visual Studio 2026 or another compatible .NET IDE
+- SQL Server or SQL Server LocalDB
+- SMTP-enabled email account
+- Entity Framework Core CLI
 
-`dotnet-ef` yüklü değilse aşağıdaki komutu çalıştırın:
+If `dotnet-ef` is not installed, install it using:
 
 ```bash
 dotnet tool install --global dotnet-ef
 ```
 
-## Projeyi Çalıştırma
+---
 
-1. Depoyu klonlayın:
+## Installation
 
-   ```bash
-   git clone https://github.com/sefasubasi/MYAcademy_IdentityEmailProject.git
-   cd MYAcademy_IdentityEmailProject
-   ```
-
-2. Proje bağımlılıklarını geri yükleyin:
-
-   ```bash
-   dotnet restore MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-   ```
-
-3. Veritabanını oluşturun veya migration'ları uygulayın:
-
-   ```bash
-   dotnet ef database update --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-   ```
-
-4. Uygulamayı başlatın:
-
-   ```bash
-   dotnet run --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-   ```
-
-Uygulama çalıştıktan sonra terminalde gösterilen HTTPS adresini tarayıcıda açın. Visual Studio kullanıyorsanız projeyi `https` profiliyle başlatabilirsiniz.
-
-## Yapılandırma
-
-Veritabanı bağlantısı `Context/EmailContext.cs` içinde yapılandırılmıştır. Varsayılan bağlantı LocalDB üzerinde `IdentityEmailDb` veritabanını kullanır.
-
-E-posta ayarlarını güvenli biçimde User Secrets veya ortam değişkenleriyle tanımlayın. Parola gibi hassas bilgileri `appsettings.json` dosyasına veya kaynak koduna eklemeyin.
-
-User Secrets başlatmak için:
+### 1. Clone the Repository
 
 ```bash
-dotnet user-secrets init --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-dotnet user-secrets set "EmailSettings:Host" "smtp.gmail.com" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-dotnet user-secrets set "EmailSettings:Port" "587" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-dotnet user-secrets set "EmailSettings:SenderEmail" "your-email@example.com" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-dotnet user-secrets set "EmailSettings:Password" "your-app-password" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-dotnet user-secrets set "EmailSettings:SenderName" "Mailora Yönetim Paneli" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
+git clone https://github.com/sefasubasi/MYAcademy_IdentityEmailProject.git
 ```
 
-Gmail kullanıyorsanız SMTP kimlik doğrulaması için normal hesap parolası yerine uygulama parolası kullanın.
-
-## Migration İşlemleri
-
-Yeni bir migration oluşturmak için:
+### 2. Navigate to the Project Directory
 
 ```bash
-dotnet ef migrations add MigrationAdi --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
+cd MYAcademy_IdentityEmailProject
 ```
 
-Migration'ları veritabanına uygulamak için:
+### 3. Restore Dependencies
+
+```bash
+dotnet restore MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
+```
+
+### 4. Apply Database Migrations
 
 ```bash
 dotnet ef database update --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
 ```
 
-Son migration henüz veritabanına uygulanmadıysa kaldırmak için:
+This command creates or updates the database according to the existing Entity Framework Core migrations.
+
+### 5. Run the Application
+
+```bash
+dotnet run --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
+```
+
+Once the application is running, open the HTTPS URL displayed in the terminal.
+
+---
+
+## Database Configuration
+
+The database connection is configured through the application's configuration system and the `EmailContext.cs` database context.
+
+The default development configuration uses SQL Server LocalDB and the `IdentityEmailDb` database.
+
+If you want to use another SQL Server instance, update the connection string according to your environment.
+
+---
+
+## Email Configuration
+
+Mailora uses SMTP to send email verification codes and password recovery emails.
+
+Email configuration values include:
+
+| Configuration Key | Description |
+|---|---|
+| `EmailSettings:Host` | SMTP server hostname |
+| `EmailSettings:Port` | SMTP port |
+| `EmailSettings:SenderEmail` | Sender email address |
+| `EmailSettings:Password` | SMTP or application password |
+| `EmailSettings:SenderName` | Sender display name |
+
+### Using User Secrets
+
+For local development, sensitive email configuration values should be stored using User Secrets instead of hardcoding them in `appsettings.json`.
+
+Initialize User Secrets:
+
+```bash
+dotnet user-secrets init --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
+```
+
+Configure SMTP settings:
+
+```bash
+dotnet user-secrets set "EmailSettings:Host" "smtp.gmail.com" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
+
+dotnet user-secrets set "EmailSettings:Port" "587" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
+
+dotnet user-secrets set "EmailSettings:SenderEmail" "your-email@example.com" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
+
+dotnet user-secrets set "EmailSettings:Password" "your-app-password" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
+
+dotnet user-secrets set "EmailSettings:SenderName" "Mailora Yönetim Paneli" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
+```
+
+If you are using Gmail, use a Gmail App Password instead of your regular account password.
+
+---
+
+## Entity Framework Core Migrations
+
+### Create a New Migration
+
+```bash
+dotnet ef migrations add MigrationName --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
+```
+
+### Apply Migrations
+
+```bash
+dotnet ef database update --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
+```
+
+### Remove the Last Migration
+
+If the migration has not been applied to the database:
 
 ```bash
 dotnet ef migrations remove --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
 ```
 
-Geliştirme ortamında veritabanını sıfırlamak için:
+### Drop the Development Database
 
 ```bash
 dotnet ef database drop --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
 ```
 
-`database drop` komutu verileri kalıcı olarak siler ve üretim veritabanında kullanılmamalıdır.
+> Warning: This command permanently deletes the database. Do not use it against production databases.
 
-## Yayınlama
+---
 
-Release yayın paketi oluşturmak için:
+## Application Workflow
+
+1. Users register by providing the required account information.
+2. The application sends a verification code to the registered email address using SMTP.
+3. Users complete the email verification process.
+4. Verified users can log in to their accounts.
+5. Users can receive, send, organize, star, and delete messages.
+6. Messages can be saved as drafts and managed later.
+7. Deleted messages can be restored or permanently removed from the trash.
+8. Users can manage their profiles and account settings.
+9. Users who forget their passwords can verify their identities and create new passwords.
+
+---
+
+## Publishing
+
+To create a Release build:
 
 ```bash
 dotnet publish MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj -c Release -o ./publish
 ```
 
-Üretime almadan önce SMTP ve veritabanı ayarlarının güvenli biçimde tanımlandığını, migration'ların doğru veritabanına uygulandığını ve HTTPS yapılandırmasının tamamlandığını kontrol edin.
+Before deploying to production:
 
-## Güvenlik Notu
+- Configure the production database connection.
+- Configure SMTP credentials securely.
+- Apply database migrations.
+- Enable HTTPS.
+- Ensure sensitive configuration values are not exposed.
+- Configure appropriate error handling.
 
-Kaynak kodunu herkese açık bir depoya göndermeden önce SMTP parolası, uygulama parolası, bağlantı dizesi ve diğer gizli bilgilerin koddan kaldırıldığından emin olun. Daha önce paylaşılmış bir parola varsa ilgili hesabın parolasını veya uygulama parolasını yenileyin.
+---
 
-- Gizli bilgileri `appsettings.json` dosyasına veya kaynak koduna yazmayın.
-- Kullanıcı tarafından yüklenen dosyaların türünü ve boyutunu doğrulayın.
-- Üretim ortamında HTTPS kullanın.
-- Üretim hata sayfalarında ayrıntılı exception bilgisi göstermeyin.
-- Kullanıcı verilerini ve veritabanı yedeklerini erişim yetkileriyle koruyun.
+## Security Considerations
 
-## Proje Yapısı
+- Do not store SMTP passwords or other secrets directly in source code.
+- Use User Secrets for local development.
+- Use environment variables or a secure secret management system in production.
+- Use HTTPS in production.
+- Validate uploaded files and their sizes.
+- Avoid exposing detailed exception information in production.
+- Protect database credentials and user data.
+- Use Gmail App Passwords when configuring Gmail SMTP.
 
-```text
-MYAcademy_IdentityEmailProject/
-├── Context/              # Entity Framework DbContext sınıfı
-├── Controllers/          # HTTP istekleri ve uygulama akışları
-├── Entities/             # Identity ve uygulama entity sınıfları
-├── Migrations/           # EF Core migration dosyaları
-├── Models/               # Form ve ekran ViewModel sınıfları
-├── ViewComponents/       # Tekrar kullanılabilir ViewComponent sınıfları
-├── Views/                # Razor View dosyaları
-├── wwwroot/              # CSS, JavaScript ve statik dosyalar
-├── Program.cs            # Servis ve HTTP pipeline yapılandırması
-└── appsettings.json      # Genel uygulama ayarları
-```
+---
 
-Başlıca controller'lar:
+## Future Improvements
 
-- `AccountController`: profil ve hesap ayarları
-- `HomeController`: ana sayfa ve genel sayfalar
-- `LoginController`: giriş, e-posta doğrulama ve şifre işlemleri
-- `RegisterController`: kullanıcı kaydı ve kayıt sonrası e-posta gönderimi
-- `MessageController`: mesaj oluşturma, listeleme ve yönetme
-- `ErrorPagesController`: yetki ve hata sayfaları
+Possible future improvements include:
 
-## Uygulama Akışları
+- Advanced email search and filtering
+- Improved email attachment management
+- Rich text email editor
+- Additional notification settings
+- Enhanced email categorization
+- More advanced security features
+- Deployment to a cloud environment
 
-1. Kullanıcı kayıt formunu doldurur ve hesabını oluşturur.
-2. Uygulama SMTP üzerinden doğrulama kodu gönderir.
-3. E-posta doğrulandıktan sonra kullanıcı sisteme giriş yapar.
-4. Kullanıcı mesaj oluşturabilir, taslak kaydedebilir veya gelen mesajlarını yönetebilir.
-5. Profil, şifre ve bildirim tercihleri hesap ekranlarından düzenlenebilir.
-6. Şifre unutulduğunda e-posta üzerinden gönderilen kodla yeni şifre belirlenebilir.
+---
 
-## Yapılandırma Ayrıntıları
+## License
 
-### Veritabanı
-
-Veritabanı bağlantısı `Context/EmailContext.cs` içinde yapılandırılmıştır. Varsayılan yapılandırma LocalDB üzerinde `IdentityEmailDb` veritabanını kullanır. Farklı bir SQL Server kullanacaksanız bağlantı bilgisini ortamınıza uygun şekilde güncelleyin.
-
-### E-posta ayarları
-
-| Anahtar | Açıklama | Örnek |
-| --- | --- | --- |
-| `EmailSettings:Host` | SMTP sunucusu | `smtp.gmail.com` |
-| `EmailSettings:Port` | SMTP portu | `587` |
-| `EmailSettings:SenderName` | Gönderen adı | `Mailora Yönetim Paneli` |
-| `EmailSettings:SenderEmail` | Gönderen e-posta adresi | `your-email@example.com` |
-| `EmailSettings:Password` | SMTP veya uygulama parolası | Gizli tutulmalıdır |
-
-Yerel geliştirme için User Secrets kullanılması önerilir:
-
-```bash
-dotnet user-secrets init --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-dotnet user-secrets set "EmailSettings:Host" "smtp.gmail.com" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-dotnet user-secrets set "EmailSettings:Port" "587" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-dotnet user-secrets set "EmailSettings:SenderEmail" "your-email@example.com" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-dotnet user-secrets set "EmailSettings:Password" "your-app-password" --project MYAcademy_IdentityEmailProject/MYAcademy_IdentityEmailProject.csproj
-```
-
-Gmail kullanıyorsanız normal hesap parolası yerine uygulama parolası kullanın.
-
-## Lisans
-
-Bu proje eğitim ve geliştirme amacıyla hazırlanmıştır.
+This project was developed for educational and personal development purposes.
