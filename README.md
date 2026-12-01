@@ -14,7 +14,7 @@ The application includes essential email management functionalities such as inbo
 
 The Mailora Dashboard provides a dynamic overview of the user's email activity. All statistics are retrieved directly from the database and presented through summary cards and visual charts.
 
-### Dashboard Features
+#### Dashboard Features
 
 - **Statistics Cards:** Overview of inbox, sent messages, drafts, starred messages, and trash.
 - **Message Categories:** Visual representation of message distribution by category.
@@ -26,15 +26,15 @@ The Mailora Dashboard provides a dynamic overview of the user's email activity. 
 
 ![Mailora Dashboard](MYAcademy_IdentityEmailProject/wwwroot/Images/dashboard.png)
 
+#### Register
+
+Users can create a new account by providing the required registration information.
+
 #### Sign In
 
 Users can securely log in to their accounts using their username and password.
 
 ![Sign In](MYAcademy_IdentityEmailProject/wwwroot/Images/signin.png)
-
-#### Register
-
-Users can create a new account by providing the required registration information.
 
 ![Register](MYAcademy_IdentityEmailProject/wwwroot/Images/Register.png)
 
@@ -71,6 +71,23 @@ Users can set a new password after completing the verification process.
 ---
 
 ## Email Management
+
+### ✉️ Compose New Message
+
+The Compose New Message page allows users to create and send emails through a user-friendly interface with rich-text editing capabilities.
+
+- **Recipient:** Enter the recipient's email address.
+- **Category Selection:** Assign a category to the message.
+- **Subject:** Specify the subject of the email.
+- **Rich Text Editor:** Format message content with bold, italic, underline, alignment, lists, and links.
+- **Send Email:** Send the message directly via SMTP.
+- **Save as Draft:** Save unfinished messages and continue editing later.
+- **Clear Content:** Clear the editor content.
+- **Keyboard Shortcut:** Send messages using `Ctrl + Enter`.
+
+### Compose Message Screenshot
+
+![Compose New Message](MYAcademy_IdentityEmailProject/wwwroot/Images/createmessage.webp)
 
 ### Inbox
 
