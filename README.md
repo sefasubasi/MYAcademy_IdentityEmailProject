@@ -26,8 +26,6 @@ The Mailora Dashboard provides a dynamic overview of the user's email activity. 
 
 ![Mailora Dashboard](MYAcademy_IdentityEmailProject/wwwroot/Images/dashboard.png)
 
-![Mailora Dashboard](MYAcademy_IdentityEmailProject/wwwroot/Images/dashboard.png)
-
 #### Sign In
 
 Users can securely log in to their accounts using their username and password.
