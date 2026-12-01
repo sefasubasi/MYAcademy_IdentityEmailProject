@@ -12,17 +12,19 @@ The application includes essential email management functionalities such as inbo
 
 ## 📊 Dashboard
 
-Mailora Dashboard, kullanıcıların e-posta aktivitelerini genel bir bakışla takip edebileceği dinamik bir panel sunar. Veriler doğrudan veritabanından alınarak kullanıcıya özet bilgiler ve görsel analizler sunulur.
+The Mailora Dashboard provides a dynamic overview of the user's email activity. All statistics are retrieved directly from the database and presented through summary cards and visual charts.
 
-### Dashboard Özellikleri
+### Dashboard Features
 
-- **İstatistik Kartları:** Gelen mesaj, gönderilen mesaj, taslak, yıldızlı mesaj ve çöp kutusu gibi verilerin özet gösterimi.
-- **Mesaj Kategorileri:** Mesajların kategorilere göre dağılımının görselleştirilmesi.
-- **Mesaj Aktivitesi:** Son 28 günlük mesaj yoğunluğunun grafik üzerinden takibi.
-- **Son Mesajlar:** Kullanıcının son mesajlarına hızlı erişim.
-- **Okunmamış Mesajlar:** Okunmamış mesajların durumunun takip edilmesi.
+- **Statistics Cards:** Overview of inbox, sent messages, drafts, starred messages, and trash.
+- **Message Categories:** Visual representation of message distribution by category.
+- **Message Activity:** Tracking message activity over the last 28 days through charts.
+- **Recent Messages:** Quick access to the user's latest messages.
+- **Unread Messages:** Monitoring unread message status.
 
-### Dashboard Ekran Görüntüsü
+### Dashboard Screenshot
+
+![Mailora Dashboard](MYAcademy_IdentityEmailProject/wwwroot/Images/dashboard.png)
 
 ![Mailora Dashboard](MYAcademy_IdentityEmailProject/wwwroot/Images/dashboard.png)
 
