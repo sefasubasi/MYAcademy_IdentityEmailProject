@@ -87,7 +87,7 @@ The Compose New Message page allows users to create and send emails through a us
 
 ### Compose Message Screenshot
 
-![Compose New Message](MYAcademy_IdentityEmailProject/wwwroot/Images/createmessage.webp)
+![Compose New Message](MYAcademy_IdentityEmailProject/wwwroot/Images/createmessage.png)
 
 ### Inbox
 
