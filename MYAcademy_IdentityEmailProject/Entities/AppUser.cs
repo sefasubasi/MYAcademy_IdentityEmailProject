@@ -10,6 +10,8 @@ namespace MYAcademy_IdentityEmailProject.Entities
         public string? ImageUrl { get; set; }
         public int? ValidCode { get; set; }
         public DateTime? ValidCodeExpiration { get; set; }
+        public bool EnableMessageNotifications { get; set; } = true;
+        public bool EnableUnreadReminders { get; set; } = false;
 
     }
 }

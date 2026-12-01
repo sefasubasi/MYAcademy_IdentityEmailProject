@@ -1,68 +1,492 @@
-﻿<!-- =====================================================================
-        SHARED NAVBAR
-        ASP.NET Core MVC: Views/Shared/_Navbar.cshtml (partial) — _Layout.cshtml içinde
-        Kullanıcı adı ileride User.Identity.Name ile doldurulacak.
-        ===================================================================== -->
+﻿@using Microsoft.AspNetCore.Identity
+@using MYAcademy_IdentityEmailProject.Entities
+@inject UserManager<AppUser> UserManager
+
+@{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var profileImage = currentUser?.ImageUrl;
+
+    var fullName = currentUser != null
+        ? $"{currentUser.Name} {currentUser.Surname}".Trim()
+        : "Kullanıcı";
+
+    var email = currentUser?.Email ?? "";
+
+    var avatarLetters = string.Join("", fullName
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(x => x[0]))
+        .ToUpper();
+}
+
 <header class="app-navbar">
-    <button class="nav-toggle" id="sidebarToggle" type="button" aria-label="Menüyü daralt / genişlet" title="Menüyü daralt"><i class="bi bi-list"></i></button>
+
+    <button class="nav-toggle"
+            id="sidebarToggle"
+            type="button"
+            aria-label="Menüyü daralt / genişlet"
+            title="Menüyü daralt">
+        <i class="bi bi-list"></i>
+    </button>
 
     <div class="global-search">
         <i class="bi bi-search"></i>
-        <input type="search" id="globalSearch" placeholder="Mesajlarda, kişilerde ara…" autocomplete="off">
+        <input type="search"
+               id="globalSearch"
+               placeholder="Mesajlarda, kişilerde ara…"
+               autocomplete="off">
         <span class="kbd">Ctrl K</span>
     </div>
 
     <div class="nav-actions">
-        <button class="icon-btn hide-xs" type="button" title="Yardım"><i class="bi bi-question-circle"></i></button>
 
-        <div class="dropdown">
-            <button class="icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Bildirimler">
-                <i class="bi bi-bell"></i><span class="pip"></span>
+        <!-- HELP -->
+        <button class="icon-btn hide-xs"
+                type="button"
+                title="Yardım">
+            <i class="bi bi-question-circle"></i>
+        </button>
+
+        <!-- NOTIFICATIONS -->
+        <div class="dropdown notification-dropdown">
+
+            <button class="icon-btn notification-bell"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    data-bs-auto-close="outside"
+                    aria-expanded="false">
+
+                <i class="bi bi-bell"></i>
+
+                @if (ViewBag.UnreadCount != null && ViewBag.UnreadCount > 0)
+                {
+                    <span class="notification-badge">
+                        @(ViewBag.UnreadCount > 99 ? "99+" : ViewBag.UnreadCount.ToString())
+                    </span>
+                }
             </button>
             <div class="dropdown-menu dropdown-menu-end notif-menu">
-                <div class="d-flex justify-content-between align-items-center px-2 pt-1 pb-2">
-                    <strong style="font-size:14px">Bildirimler</strong>
-                    <span class="tag tag-is">3 yeni</span>
+
+                <div class="notification-header">
+                    <strong>Bildirimler</strong>
+
+                    @if (ViewBag.UnreadCount != null && ViewBag.UnreadCount > 0)
+                    {
+                        <span class="tag tag-is">
+                            @ViewBag.UnreadCount yeni
+                        </span>
+                    }
                 </div>
-                <div class="notif-item"><div class="ni av-lav"><i class="bi bi-envelope"></i></div><div><div class="nt">Ayşe Demir size mesaj gönderdi</div><div class="nd">5 dakika önce</div></div></div>
-                <div class="notif-item"><div class="ni av-mint"><i class="bi bi-calendar-check"></i></div><div><div class="nt">Sprint toplantısı 14:00'te başlıyor</div><div class="nd">30 dakika önce</div></div></div>
-                <div class="notif-item"><div class="ni av-blue"><i class="bi bi-shield-check"></i></div><div><div class="nt">Yeni cihazdan giriş yapıldı</div><div class="nd">Dün, 22:14</div></div></div>
+
+                @if (ViewBag.Notifications != null && ((IEnumerable<MYAcademy_IdentityEmailProject.Entities.Message>)ViewBag.Notifications).Any())
+                {
+                    foreach (var message in (IEnumerable<MYAcademy_IdentityEmailProject.Entities.Message>)ViewBag.Notifications)
+                    {
+                        <a class="notif-item @(message.IsRead ? "" : "unread-notification")"
+                           href="@Url.Action("Inbox", "Message", new { openMessageId = message.MessageId })">
+
+                            <div class="ni av-lav">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+
+                            <div class="notification-content">
+
+                                <div class="nt">
+                                    @message.SenderEmail
+                                </div>
+
+                                <div class="notification-subject">
+                                    @message.Subject
+                                </div>
+
+                                <div class="nd">
+                                    @message.SendDate.ToString("dd.MM.yyyy HH:mm")
+                                </div>
+
+                            </div>
+
+                            @if (!message.IsRead)
+                            {
+                                <span class="notification-dot"></span>
+                            }
+
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="notification-empty">
+                        <i class="bi bi-bell-slash"></i>
+                        <p>Henüz bildiriminiz yok.</p>
+                    </div>
+                }
+
+                <div class="notification-footer">
+                    <a href="@Url.Action("Inbox", "Message")">
+                        Tüm mesajları görüntüle
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
             </div>
         </div>
 
+        <!-- USER MENU -->
         <div class="dropdown">
-            <button class="user-chip" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <span class="avatar sm av-user" data-user="avatar">AY</span>
-                <span class="meta">
-                    <span class="name d-block" data-user="fullName">Ahmet Yılmaz</span>
-                    <span class="role d-block">Premium Hesap</span>
+
+            <button class="user-chip"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false">
+
+                <span class="avatar sm av-user">
+                    @if (!string.IsNullOrEmpty(profileImage))
+                    {
+                        <img src="@profileImage"
+                             alt="@fullName"
+                             class="user-profile-avatar" />
+                    }
+                    else
+                    {
+                        @avatarLetters
+                    }
                 </span>
+
+                <span class="meta">
+                    <span class="name d-block">
+                        @fullName
+                    </span>
+
+                    <span class="role d-block">
+                        Mailora Hesap
+                    </span>
+                </span>
+
                 <i class="bi bi-chevron-down"></i>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end">
+
+            <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+
                 <li class="dd-head">
-                    <span class="avatar av-user" data-user="avatar">AY</span>
+
+                    <span class="avatar av-user">
+                        @if (!string.IsNullOrEmpty(profileImage))
+                        {
+                            <img src="@profileImage"
+                                 alt="@fullName"
+                                 class="user-profile-avatar" />
+                        }
+                        else
+                        {
+                            @avatarLetters
+                        }
+                    </span>
+
                     <div style="min-width:0">
-                        <div style="font-weight:700" data-user="fullName">Ahmet Yılmaz</div>
-                        <div style="font-size:12.5px;color:var(--muted)" data-user="email">ahmet.yilmaz@mailora.com</div>
+
+                        <div style="font-weight:700">
+                            @fullName
+                        </div>
+
+                        <div class="user-email">
+                            @email
+                        </div>
+
                     </div>
+
                 </li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" data-page="profile" href="#profile"><i class="bi bi-person"></i> Profilim</a></li>
-                <li><a class="dropdown-item" data-page="settings" href="#settings"><i class="bi bi-gear"></i> Ayarlar</a></li>
-                <li><a class="dropdown-item" href="#" onclick="showToast('Tema seçenekleri yakında eklenecek.','bi-palette');return false;"><i class="bi bi-moon-stars"></i> Görünüm</a></li>
-                <li><hr class="dropdown-divider"></li>
+
                 <li>
-                    <form asp-controller="Login" asp-action="Logout" method="post">
-                        <button type="submit" class="dropdown-item danger">
+                    <hr class="dropdown-divider">
+                </li>
+
+                <li>
+                    <a class="dropdown-item"
+                       href="/Account/Profile">
+                        <i class="bi bi-person"></i>
+                        Profilim
+                    </a>
+                </li>
+
+                <li>
+                    <a class="dropdown-item"
+                       href="/Account/Settings">
+                        <i class="bi bi-gear"></i>
+                        Ayarlar
+                    </a>
+                </li>
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+
+                <li>
+                    <form asp-controller="Login"
+                          asp-action="Logout"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="dropdown-item danger">
+
                             <i class="bi bi-box-arrow-right"></i>
                             Çıkış Yap
+
                         </button>
+
                     </form>
                 </li>
+
             </ul>
+
         </div>
+
     </div>
 </header>
-<!-- /SHARED NAVBAR -->
+<style>
+    .user-email {
+        font-size: 12.5px;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+    }
 
+    .user-dropdown {
+        min-width: 250px;
+        border-radius: 16px;
+        padding: 8px;
+    }
+    /* ============================= */
+    /*       NOTIFICATION BELL      */
+    /* ============================= */
+
+    .notification-dropdown {
+        position: relative;
+    }
+
+    .notification-bell {
+        position: relative !important;
+    }
+
+    .notification-badge {
+        position: absolute !important;
+        top: -5px !important;
+        right: -5px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 19px !important;
+        height: 19px !important;
+        padding: 0 5px !important;
+        background: #ef4444 !important;
+        color: #fff !important;
+        font-size: 10px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        border-radius: 50% !important;
+        border: 2px solid #fff !important;
+        box-sizing: border-box !important;
+        z-index: 10 !important;
+    }
+
+    /* ============================= */
+    /*      NOTIFICATION MENU       */
+    /* ============================= */
+
+    .notif-menu {
+        width: 320px;
+        max-width: calc(100vw - 20px);
+        padding: 12px;
+        border: 1px solid #eeeef7;
+        border-radius: 16px;
+        box-shadow: 0 12px 35px rgba(40, 40, 80, 0.12);
+        margin-top: 12px !important;
+        overflow: hidden;
+    }
+
+    /* ============================= */
+    /*      NOTIFICATION HEADER     */
+    /* ============================= */
+
+    .notification-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 8px 12px;
+        border-bottom: 1px solid #f0f0f7;
+    }
+
+        .notification-header strong {
+            color: #34384f;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+    /* ============================= */
+    /*       NOTIFICATION ITEM      */
+    /* ============================= */
+
+    .notif-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 9px;
+        border-radius: 12px;
+        text-decoration: none;
+        color: inherit;
+        transition: background 0.2s ease;
+    }
+
+        .notif-item:hover {
+            background: #f7f6ff;
+        }
+
+        .notif-item.unread-notification {
+            background: #faf9ff;
+        }
+
+        /* İkon kutusu */
+
+        .notif-item .ni {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 15px;
+        }
+
+    /* İkon renkleri */
+
+    .av-lav {
+        background: #eee9ff;
+        color: #8876d8;
+    }
+
+    .av-mint {
+        background: #e2f7ed;
+        color: #48a985;
+    }
+
+    .av-blue {
+        background: #e7f2ff;
+        color: #5797d3;
+    }
+
+    /* ============================= */
+    /*     NOTIFICATION CONTENT      */
+    /* ============================= */
+
+    .notification-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notif-item .nt {
+        color: #34384f;
+        font-size: 12.5px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .notification-subject {
+        color: #727891;
+        font-size: 12px;
+        margin-top: 3px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .notif-item .nd {
+        color: #9298aa;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    /* Okunmamış mesaj noktası */
+
+    .notification-dot {
+        width: 8px;
+        height: 8px;
+        min-width: 8px;
+        border-radius: 50%;
+        background: #9383df;
+        margin-top: 6px;
+    }
+
+    /* ============================= */
+    /*       EMPTY NOTIFICATION      */
+    /* ============================= */
+
+    .notification-empty {
+        text-align: center;
+        padding: 30px 15px;
+        color: #9298aa;
+    }
+
+        .notification-empty i {
+            font-size: 30px;
+            color: #b5a8eb;
+        }
+
+        .notification-empty p {
+            margin: 10px 0 0;
+            font-size: 13px;
+        }
+
+    /* ============================= */
+    /*      NOTIFICATION FOOTER     */
+    /* ============================= */
+
+    .notification-footer {
+        border-top: 1px solid #f0f0f7;
+        padding-top: 12px;
+        margin-top: 5px;
+        text-align: center;
+    }
+
+        .notification-footer a {
+            display: block;
+            color: #8876d8;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            padding: 8px;
+            border-radius: 10px;
+            transition: background 0.2s ease;
+        }
+
+            .notification-footer a:hover {
+                background: #f3f0ff;
+            }
+
+        .notification-footer i {
+            margin-left: 5px;
+        }
+
+    /* ============================= */
+    /*         RESPONSIVE            */
+    /* ============================= */
+
+    @@media (max-width: 576px) {
+        .notif-menu {
+            width: 290px;
+        }
+    }
+
+
+    .user-profile-avatar {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        display: block;
+    }
+
+    .av-user {
+        overflow: hidden;
+    }
+
+</style>

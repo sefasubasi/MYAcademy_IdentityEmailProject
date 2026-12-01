@@ -44,6 +44,12 @@ namespace MYAcademy_IdentityEmailProject.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("EnableMessageNotifications")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("EnableUnreadReminders")
+                        .HasColumnType("bit");
+
                     b.Property<string>("ImageUrl")
                         .HasColumnType("nvarchar(max)");
 

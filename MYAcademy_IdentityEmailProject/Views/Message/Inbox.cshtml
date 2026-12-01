@@ -259,8 +259,8 @@
                Gönderilen alanlar: star → id, starred | read/unread/delete → ids (çoklu) */
             const ENDPOINTS = {
                 star: '@Url.Action("ToggleFavorite", "Message")',
-                read: '',
-                unread: '',
+                markAsRead: '@Url.Action("MarkAsRead", "Message")',
+                toggleReadStatus: '@Url.Action("ToggleReadStatus", "Message")',
                 delete: '@Url.Action("DeleteMessage", "Message")'
             };
             const PER_PAGE = 10;
@@ -282,16 +282,49 @@
             const isOn = (r, key) => r.dataset[key] === '1';
 
             /* --- Sunucuya istek --- */
-            function post(url, data) {
-                if (!url) return Promise.resolve();
-                const body = new URLSearchParams();
-                Object.entries(data).forEach(([k, v]) => [].concat(v).forEach(x => body.append(k, x)));
-                const token = $('input[name="__RequestVerificationToken"]');
-                if (token) body.append('__RequestVerificationToken', token.value);
-                return fetch(url, { method: 'POST', body, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                    .then(r => { if (!r.ok) throw new Error(r.status); });
-            }
+            async function post(url, data) {
+                if (!url)
+                    throw new Error('POST URL tanımlanmamış.');
 
+                const body = new URLSearchParams();
+
+                Object.entries(data).forEach(([k, v]) => {
+                    [].concat(v).forEach(x => body.append(k, x));
+                });
+
+                const token = $('input[name="__RequestVerificationToken"]');
+
+                if (token) {
+                    body.append('__RequestVerificationToken', token.value);
+                }
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: body,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('POST başarısız: ' + response.status);
+                }
+
+                // Boş response gelirse JSON okumaya çalışmayalım.
+                const text = await response.text();
+
+                if (!text) {
+                    return { success: true };
+                }
+
+                const result = JSON.parse(text);
+
+                if (result.success === false) {
+                    throw new Error(result.message || 'İşlem başarısız.');
+                }
+
+                return result;
+            }
             /* --- Filtreleme & sayfalama --- */
             function matches(r) {
                 if (state.filter === 'unread' && !isOn(r, 'unread')) return false;
@@ -416,20 +449,38 @@
                 });
             }
 
-            function bulkMark(unread) {
+            async function bulkMark(unread) {
                 const ids = [...state.checked];
                 const targets = rows().filter(r => state.checked.has(rowId(r)));
-                const before = targets.map(r => isOn(r, 'unread'));
-                targets.forEach(r => setUnread(r, unread));
-                state.checked.clear();
-                render();
-                inboxToast(`${ids.length} mesaj ${unread ? 'okunmadı' : 'okundu'} olarak işaretlendi.`, unread ? 'bi-envelope' : 'bi-envelope-open');
-                post(unread ? ENDPOINTS.unread : ENDPOINTS.read, { ids }).catch(() => {
-                    targets.forEach((r, i) => setUnread(r, before[i])); render();
-                    inboxToast('İşlem kaydedilemedi.', 'bi-exclamation-circle');
-                });
-            }
 
+                if (!targets.length) return;
+
+                const before = targets.map(r => isOn(r, 'unread'));
+
+                try {
+                    await post(ENDPOINTS.toggleReadStatus, {
+                        ids: ids,
+                        isRead: !unread
+                    });
+
+                    targets.forEach(r => setUnread(r, unread));
+
+                    state.checked.clear();
+                    render();
+
+                    inboxToast(
+                        `${ids.length} mesaj ${unread ? 'okunmadı' : 'okundu'} olarak işaretlendi.`,
+                        unread ? 'bi-envelope' : 'bi-envelope-open'
+                    );
+
+                } catch (error) {
+                    targets.forEach((r, i) => setUnread(r, before[i]));
+                    render();
+
+                    console.error(error);
+                    inboxToast('İşlem kaydedilemedi.', 'bi-exclamation-circle');
+                }
+            }
             // Silme: 5 sn "Geri Al" imkânı, sonra sunucuya gönderilir
             async function deleteRows(ids) {
                 const targets = rows().filter(r => ids.includes(rowId(r)));
@@ -469,6 +520,7 @@
                 modal.showModal();
 
                 try {
+                    // Önce mesaj detayını yükle
                     const response = await fetch(r.dataset.href, {
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest'
@@ -476,22 +528,33 @@
                     });
 
                     if (!response.ok) {
-                        throw new Error('Mesaj yüklenemedi.');
+                        throw new Error('Mesaj detayı yüklenemedi: ' + response.status);
                     }
 
                     modalBody.innerHTML = await response.text();
 
-                    // Mesaj okundu olarak işaretlendi.
-                    setUnread(r, false);
-                    render();
+                    // Okunmamış mesajı veritabanında güncelle
+                    if (isOn(r, 'unread')) {
+
+                        const markUrl = ENDPOINTS.markAsRead;
+
+                        const result = await post(markUrl, {
+                            id: rowId(r)
+                        });
+
+                        // POST işlemi başarılıysa arayüzü güncelle
+                        setUnread(r, false);
+                        render();
+
+                        inboxToast('Mesaj okundu olarak işaretlendi.', 'bi-envelope-open');
+                    }
 
                 } catch (error) {
-                    modalBody.innerHTML =
-                        '<p>Mesaj açılırken bir hata oluştu.</p>';
-                }
-            }
+                    console.error('Mesaj açma/okundu işlemi:', error);
 
-            document.getElementById('closeMessageModal')
+                    inboxToast('Okundu bilgisi güncellenemedi.', 'bi-exclamation-circle');
+                }
+            } document.getElementById('closeMessageModal')
                 .addEventListener('click', () => modal.close());
 
             modal.addEventListener('click', e => {
@@ -592,6 +655,30 @@
 
             /* --- Başlangıç --- */
             setQuery(state.query, 'init');
+
+            // Navbar bildiriminden gelen mesajı otomatik popup olarak aç
+            const urlParams = new URLSearchParams(window.location.search);
+            const openMessageId = urlParams.get('openMessageId');
+
+            if (openMessageId) {
+                const allRows = [...listEl.querySelectorAll('.msg-item')];
+                const targetRow = allRows.find(r => rowId(r) == openMessageId);
+
+                if (targetRow) {
+                    const index = allRows.indexOf(targetRow);
+
+                    state.page = Math.floor(index / PER_PAGE) + 1;
+                    render();
+
+                    const visibleRow = listEl.querySelector(
+                        `.msg-item[data-id="${openMessageId}"]`
+                    );
+
+                    if (visibleRow) {
+                        openRow(visibleRow);
+                    }
+                }
+            }
         })();
     </script>
 }

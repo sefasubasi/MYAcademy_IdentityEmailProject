@@ -1,0 +1,947 @@
+﻿@model List<MYAcademy_IdentityEmailProject.Entities.Message>
+
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["ActiveMenu"] = "dashboard";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    int inbox = (int)ViewBag.InboxCount;
+    int sent = (int)ViewBag.SentCount;
+    int drafts = (int)ViewBag.DraftCount;
+    int unread = (int)ViewBag.UnreadCount;
+    int favorites = (int)ViewBag.FavoriteCount;
+    int trash = (int)ViewBag.TrashCount;
+    int read = (int)ViewBag.ReadCount;
+
+    int total = inbox + sent + drafts;
+
+    int readPercent = inbox > 0 ? (int)((double)read / inbox * 100) : 0;
+    int unreadPercent = inbox > 0 ? (int)((double)unread / inbox * 100) : 0;
+    int inboxPercent = total > 0 ? (int)((double)inbox / total * 100) : 0;
+    int sentPercent = total > 0 ? (int)((double)sent / total * 100) : 0;
+    int draftPercent = total > 0 ? (int)((double)drafts / total * 100) : 0;
+}
+
+<div class="dashboard-page">
+
+    <!-- BAŞLIK -->
+    <div class="dashboard-heading">
+        <div>
+            <h2>Dashboard</h2>
+            <p>Mail hesabınızın genel görünümü.</p>
+        </div>
+
+        <a href="/Message/CreateMessage" class="dashboard-compose-btn">
+            <i class="bi bi-pencil-square"></i>
+            Yeni Mesaj
+        </a>
+    </div>
+
+    <!-- İSTATİSTİKLER -->
+    <div class="row g-3 dashboard-stats">
+
+        <div class="col-xl-4 col-md-6">
+            <a href="/Message/Inbox" class="dashboard-stat-link">
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon purple">
+                        <i class="bi bi-inbox"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span>Gelen Mesajlar</span>
+                        <h3>@inbox</h3>
+                        <small>Gelen kutunuzdaki mesajlar</small>
+                    </div>
+                    <i class="bi bi-arrow-up-right stat-arrow"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-4 col-md-6">
+            <a href="/Message/SendBox" class="dashboard-stat-link">
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon green">
+                        <i class="bi bi-send"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span>Gönderilenler</span>
+                        <h3>@sent</h3>
+                        <small>Gönderdiğiniz mesajlar</small>
+                    </div>
+                    <i class="bi bi-arrow-up-right stat-arrow"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-4 col-md-6">
+            <a href="/Message/Drafts" class="dashboard-stat-link">
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon orange">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span>Taslaklar</span>
+                        <h3>@drafts</h3>
+                        <small>Kaydedilmiş taslaklar</small>
+                    </div>
+                    <i class="bi bi-arrow-up-right stat-arrow"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-4 col-md-6">
+            <a href="/Message/Inbox" class="dashboard-stat-link">
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon blue">
+                        <i class="bi bi-envelope"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span>Okunmamış</span>
+                        <h3>@unread</h3>
+                        <small>Bekleyen mesajlar</small>
+                    </div>
+                    <i class="bi bi-arrow-up-right stat-arrow"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-4 col-md-6">
+            <a href="/Message/StarredMessages" class="dashboard-stat-link">
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon yellow">
+                        <i class="bi bi-star"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span>Yıldızlı Mesajlar</span>
+                        <h3>@favorites</h3>
+                        <small>Öne çıkardığınız mesajlar</small>
+                    </div>
+                    <i class="bi bi-arrow-up-right stat-arrow"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-4 col-md-6">
+            <a href="/Message/Trash" class="dashboard-stat-link">
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon red">
+                        <i class="bi bi-trash3"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span>Çöp Kutusu</span>
+                        <h3>@trash</h3>
+                        <small>Silinen mesajlar</small>
+                    </div>
+                    <i class="bi bi-arrow-up-right stat-arrow"></i>
+                </div>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- ANALİZ ALANI -->
+    <div class="row g-3 dashboard-analysis">
+
+
+        <!-- ETİKET DAĞILIMI -->
+        <div class="col-lg-6">
+            <div class="dashboard-panel category-chart-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h5>Etiket Dağılımı</h5>
+                        <p>Gelen mesajların kategorilere göre dağılımı</p>
+                    </div>
+
+                    <div class="panel-icon">
+                        <i class="bi bi-pie-chart"></i>
+                    </div>
+                </div>
+
+                <div class="category-chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- OKUNMA DURUMU -->
+        <div class="col-lg-6">
+
+            <div class="dashboard-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h5>Okuma Durumu</h5>
+                        <p>Gelen mesajlarınızın okuma analizi</p>
+                    </div>
+
+                    <div class="panel-icon">
+                        <i class="bi bi-envelope-check"></i>
+                    </div>
+                </div>
+
+                <div class="reading-summary">
+
+                    <div class="reading-box">
+                        <div class="reading-number">@read</div>
+                        <div class="reading-label">Okunan</div>
+                        <div class="reading-percent">% @readPercent</div>
+                    </div>
+
+                    <div class="reading-box unread-box">
+                        <div class="reading-number">@unread</div>
+                        <div class="reading-label">Okunmamış</div>
+                        <div class="reading-percent">% @unreadPercent</div>
+                    </div>
+
+                </div>
+
+                <div class="reading-track">
+
+                    <div class="reading-fill"
+                         style="width:@readPercent%">
+                    </div>
+
+                </div>
+
+                <div class="reading-legend">
+                    <span>
+                        <span class="distribution-dot green-dot"></span>
+                        Okunan mesajlar
+                    </span>
+
+                    <span>
+                        <span class="distribution-dot blue-dot"></span>
+                        Okunmamış mesajlar
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SON MESAJLAR -->
+    <div class="dashboard-panel recent-messages-panel">
+
+        <div class="panel-heading">
+
+            <div>
+                <h5>Son Gelen Mesajlar</h5>
+                <p>En son gelen 5 mesajınız</p>
+            </div>
+
+            <a href="/Message/Inbox" class="panel-action">
+                Tümünü Gör
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+
+                <table class="table dashboard-table mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Gönderen</th>
+                            <th>Konu</th>
+                            <th>Tarih</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var message in Model)
+                        {
+                            <tr class="@(!message.IsRead ? "unread-row" : "")">
+
+                                <td>
+                                    <div class="sender-info">
+
+                                        <div class="sender-avatar">
+                                            @(message.SenderEmail?.Substring(0, 1).ToUpper())
+                                        </div>
+
+                                        <span>@message.SenderEmail</span>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <a href="/Message/Detail/@message.MessageId"
+                                       class="message-subject">
+
+                                        @(string.IsNullOrEmpty(message.Subject)
+                                            ? "(Konu yok)"
+                                            : message.Subject)
+                                    </a>
+                                </td>
+
+                                <td>
+                                    <span class="message-date">
+                                        @message.SendDate.ToString("dd.MM.yyyy HH:mm")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (message.IsRead)
+                                    {
+                                        <span class="status-badge read">
+                                            <i class="bi bi-check-circle"></i>
+                                            Okundu
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge unread">
+                                            <i class="bi bi-envelope"></i>
+                                            Okunmamış
+                                        </span>
+                                    }
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <div class="empty-dashboard">
+                <i class="bi bi-inbox"></i>
+                <h6>Henüz mesajınız yok</h6>
+                <p>Gelen mesajlarınız burada görüntülenecek.</p>
+            </div>
+        }
+
+    </div>
+
+</div>
+<style>
+    /* ===================================
+       MAILORA DASHBOARD
+    =================================== */
+
+    .dashboard-page {
+        padding-bottom: 20px;
+    }
+
+    /* Başlık */
+    .dashboard-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+        .dashboard-heading h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #34384f;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-heading p {
+            font-size: 13px;
+            color: #858ba3;
+            margin-bottom: 0;
+        }
+
+    .dashboard-compose-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 17px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #9383df, #7867cb);
+        color: #fff;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 6px 15px rgba(126, 108, 205, .2);
+        transition: all .2s ease;
+    }
+
+        .dashboard-compose-btn:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(126, 108, 205, .3);
+        }
+
+    /* ===================================
+       STAT CARDS
+    =================================== */
+
+    .dashboard-stats {
+        margin-bottom: 20px;
+    }
+
+    .dashboard-stat-link {
+        display: block;
+        text-decoration: none;
+        height: 100%;
+    }
+
+    .dashboard-stat-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: #fff;
+        border: 1px solid #eeeef7;
+        border-radius: 16px;
+        padding: 22px;
+        height: 100%;
+        min-height: 130px;
+        box-shadow: 0 4px 15px rgba(35, 35, 80, .035);
+        transition: all .2s ease;
+    }
+
+        .dashboard-stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(35, 35, 80, .08);
+        }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        font-size: 21px;
+    }
+
+        .stat-icon.purple {
+            background: #eee9ff;
+            color: #8876d8;
+        }
+
+        .stat-icon.green {
+            background: #e6f7f0;
+            color: #45b58b;
+        }
+
+        .stat-icon.orange {
+            background: #fff1e6;
+            color: #e6a16d;
+        }
+
+        .stat-icon.blue {
+            background: #e8f1ff;
+            color: #6e99dc;
+        }
+
+        .stat-icon.yellow {
+            background: #fff6df;
+            color: #e5ad46;
+        }
+
+        .stat-icon.red {
+            background: #ffeaea;
+            color: #df8585;
+        }
+
+    .stat-content {
+        min-width: 0;
+    }
+
+        .stat-content span {
+            display: block;
+            font-size: 13px;
+            color: #858ba3;
+            margin-bottom: 4px;
+        }
+
+        .stat-content h3 {
+            font-size: 27px;
+            font-weight: 700;
+            color: #34384f;
+            margin: 0 0 4px;
+        }
+
+        .stat-content small {
+            font-size: 11px;
+            color: #9ba1b3;
+        }
+
+    .stat-arrow {
+        position: absolute;
+        right: 18px;
+        top: 18px;
+        color: #c2c5d4;
+        font-size: 14px;
+    }
+
+    /* ===================================
+       ANALİZ PANELLERİ
+    =================================== */
+
+    .dashboard-analysis {
+        margin-bottom: 20px;
+    }
+
+    .dashboard-panel {
+        background: #fff;
+        border: 1px solid #eeeef7;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(35, 35, 80, .035);
+        padding: 22px;
+        height: 100%;
+    }
+
+    .panel-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+        .panel-heading h5 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #34384f;
+            margin-bottom: 5px;
+        }
+
+        .panel-heading p {
+            font-size: 12px;
+            color: #9298aa;
+            margin-bottom: 0;
+        }
+
+    .panel-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #f2efff;
+        color: #8876d8;
+        font-size: 18px;
+    }
+
+    /* ===================================
+       DISTRIBUTION
+    =================================== */
+
+    .distribution-item {
+        margin-bottom: 20px;
+    }
+
+    .distribution-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 13px;
+        color: #626780;
+    }
+
+        .distribution-header span {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .distribution-header strong {
+            color: #34384f;
+            font-weight: 700;
+        }
+
+    .distribution-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .purple-dot {
+        background: #8876d8;
+    }
+
+    .green-dot {
+        background: #45b58b;
+    }
+
+    .orange-dot {
+        background: #e6a16d;
+    }
+
+    .blue-dot {
+        background: #6e99dc;
+    }
+
+    .distribution-track {
+        width: 100%;
+        height: 9px;
+        background: #f1f2f8;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .distribution-fill {
+        height: 100%;
+        border-radius: 20px;
+        transition: width .5s ease;
+    }
+
+    .purple-fill {
+        background: linear-gradient(90deg, #a293e8, #8270d2);
+    }
+
+    .green-fill {
+        background: linear-gradient(90deg, #7ad0ae, #45b58b);
+    }
+
+    .orange-fill {
+        background: linear-gradient(90deg, #f4c29a, #e6a16d);
+    }
+
+    .distribution-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 15px;
+        margin-top: 5px;
+        border-top: 1px solid #f0f0f7;
+        font-size: 13px;
+        color: #858ba3;
+    }
+
+        .distribution-total strong {
+            color: #34384f;
+        }
+
+    /* ===================================
+       READING STATUS
+    =================================== */
+
+    .reading-summary {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .reading-box {
+        flex: 1;
+        padding: 18px;
+        border-radius: 14px;
+        background: #f4faf7;
+        border: 1px solid #e9f5ef;
+    }
+
+    .unread-box {
+        background: #f4f7ff;
+        border-color: #e8efff;
+    }
+
+    .reading-number {
+        font-size: 26px;
+        font-weight: 700;
+        color: #45b58b;
+        margin-bottom: 5px;
+    }
+
+    .unread-box .reading-number {
+        color: #6e99dc;
+    }
+
+    .reading-label {
+        font-size: 12px;
+        color: #626780;
+        margin-bottom: 5px;
+    }
+
+    .reading-percent {
+        font-size: 11px;
+        color: #9298aa;
+    }
+
+    .reading-track {
+        width: 100%;
+        height: 10px;
+        background: #e8efff;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .reading-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #78cba7, #45b58b);
+        border-radius: 20px;
+        transition: width .5s ease;
+    }
+
+    .reading-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-top: 15px;
+        font-size: 11px;
+        color: #9298aa;
+    }
+
+        .reading-legend span {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+    /* ===================================
+       SON MESAJLAR
+    =================================== */
+
+    .recent-messages-panel {
+        padding: 0;
+        overflow: hidden;
+    }
+
+        .recent-messages-panel > .panel-heading {
+            padding: 22px;
+            margin-bottom: 0;
+            border-bottom: 1px solid #f0f0f7;
+        }
+
+    .panel-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: #8876d8;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .panel-action:hover {
+            color: #6f5cc3;
+        }
+
+    .dashboard-table th {
+        font-size: 12px;
+        color: #9298aa;
+        font-weight: 600;
+        background: #fafaff;
+        padding: 14px 16px;
+        border-bottom: 1px solid #eeeef7;
+    }
+
+    .dashboard-table td {
+        padding: 15px 16px;
+        vertical-align: middle;
+        font-size: 13px;
+    }
+
+    .sender-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sender-avatar {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #eee9ff;
+        color: #8876d8;
+        font-weight: 600;
+    }
+
+    .message-subject {
+        color: #555b75;
+        text-decoration: none;
+    }
+
+        .message-subject:hover {
+            color: #8876d8;
+        }
+
+    .message-date {
+        color: #9298aa;
+        font-size: 12px;
+    }
+
+    .unread-row {
+        background: #faf9ff;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+        .status-badge.read {
+            background: #e8f7ef;
+            color: #48a77f;
+        }
+
+        .status-badge.unread {
+            background: #eee9ff;
+            color: #8876d8;
+        }
+
+    .empty-dashboard {
+        text-align: center;
+        padding: 55px 20px;
+        color: #9298aa;
+    }
+
+        .empty-dashboard i {
+            font-size: 40px;
+            color: #a295e5;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .empty-dashboard h6 {
+            color: #505570;
+            font-weight: 600;
+        }
+
+        .empty-dashboard p {
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+    /* ===================================
+       RESPONSIVE
+    =================================== */
+
+    @@media (max-width: 768px) {
+
+        .dashboard-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+            .dashboard-heading h2 {
+                font-size: 22px;
+            }
+
+        .dashboard-stat-card {
+            padding: 18px;
+        }
+
+        .dashboard-panel {
+            padding: 18px;
+        }
+
+        .recent-messages-panel {
+            padding: 0;
+        }
+
+            .recent-messages-panel > .panel-heading {
+                padding: 18px;
+            }
+
+        .reading-summary {
+            flex-direction: column;
+        }
+        /* ETİKET PASTA GRAFİĞİ */
+
+        .category-chart-panel {
+            min-height: 380px;
+        }
+
+        .category-chart-container {
+            position: relative;
+            height: 290px;
+            width: 100%;
+        }
+        @@media (max-width: 768px) {
+            .category-chart-container {
+                height: 260px;
+            }
+        }
+    }
+</style>
+<script>
+    @section Scripts {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js" ></script>
+
+    <script>
+                    const categoryLabels = @Html.Raw(
+                        System.Text.Json.JsonSerializer.Serialize(ViewBag.CategoryLabels)
+                        );
+
+            const categoryCounts = @Html.Raw(
+                        System.Text.Json.JsonSerializer.Serialize(ViewBag.CategoryCounts)
+                        );
+
+            const categoryCanvas = document.getElementById('categoryChart');
+
+            if (categoryCanvas) {
+                new Chart(categoryCanvas, {
+                    type: 'pie',
+                    data: {
+                        labels: categoryLabels,
+                        datasets: [{
+                            data: categoryCounts,
+                            backgroundColor: [
+                                '#8876d8',
+                                '#45b58b',
+                                '#e6a16d',
+                                '#6e99dc',
+                                '#e5ad46',
+                                '#df8585',
+                                '#8eacd4',
+                                '#b59be5',
+                                '#78cba7',
+                                '#f2a7c3'
+                            ],
+                            borderColor: '#ffffff',
+                            borderWidth: 3,
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 18,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle',
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return context.label + ': ' + context.raw + ' mesaj';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+    </script>
+}
+</script>

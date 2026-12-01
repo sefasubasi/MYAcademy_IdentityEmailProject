@@ -1,4 +1,49 @@
-﻿<aside class="app-sidebar" id="appSidebar" aria-label="Ana menü">
+﻿@inject MYAcademy_IdentityEmailProject.Context.EmailContext _context
+@inject Microsoft.AspNetCore.Identity.UserManager<MYAcademy_IdentityEmailProject.Entities.AppUser> _userManager
+
+@{
+    var user = await _userManager.GetUserAsync(User);
+    var email = user?.Email;
+
+    var inboxCount = 0;
+    var sentCount = 0;
+    var draftCount = 0;
+    var favoriteCount = 0;
+    var trashCount = 0;
+
+    if (!string.IsNullOrEmpty(email))
+    {
+        inboxCount = _context.Messages.Count(x =>
+            x.ReceiverEmail == email &&
+            !x.IsDeletedByReceiver &&
+            !x.IsDraft &&
+            !x.IsRead);
+
+        sentCount = _context.Messages.Count(x =>
+            x.SenderEmail == email &&
+            !x.IsDeletedBySender &&
+            !x.IsDraft);
+
+        draftCount = _context.Messages.Count(x =>
+            x.SenderEmail == email &&
+            x.IsDraft &&
+            !x.IsDeletedBySender);
+
+        favoriteCount = _context.Messages.Count(x =>
+            x.IsFavorite &&
+            !x.IsDraft &&
+            (
+                (x.SenderEmail == email && !x.IsDeletedBySender) ||
+                (x.ReceiverEmail == email && !x.IsDeletedByReceiver)
+            ));
+
+        trashCount = _context.Messages.Count(x =>
+            (x.SenderEmail == email && x.IsDeletedBySender) ||
+            (x.ReceiverEmail == email && x.IsDeletedByReceiver));
+    }
+}
+
+<aside class="app-sidebar" id="appSidebar" aria-label="Ana menü">
 
     <a class="brand" asp-controller="Message" asp-action="Inbox">
         <div class="brand-logo">
@@ -21,7 +66,8 @@
 
         <li>
             <a class="side-link"
-               href="#dashboard"
+               asp-controller="Message"
+               asp-action="Dashboard"
                data-page="dashboard"
                data-tip="Dashboard">
                 <i class="bi bi-grid-1x2"></i>
@@ -37,7 +83,7 @@
                data-tip="Gelen Kutusu">
                 <i class="bi bi-inbox"></i>
                 <span class="lbl">Gelen Kutusu</span>
-                <span class="side-badge" id="badgeInbox"></span>
+                <span class="side-badge" id="badgeInbox">@inboxCount</span>
             </a>
         </li>
 
@@ -45,10 +91,11 @@
             <a class="side-link"
                asp-controller="Message"
                asp-action="SendBox"
-               data-page="sent"
+               data-page="sendbox"
                data-tip="Gönderilenler">
                 <i class="bi bi-send"></i>
                 <span class="lbl">Gönderilenler</span>
+                <span class="side-badge muted">@sentCount</span>
             </a>
         </li>
 
@@ -56,9 +103,11 @@
             <a class="side-link"
                asp-controller="Message"
                asp-action="Drafts"
+               data-page="drafts"
                data-tip="Taslaklar">
                 <i class="bi bi-file-earmark-text"></i>
                 <span class="lbl">Taslaklar</span>
+                <span class="side-badge muted">@draftCount</span>
             </a>
         </li>
 
@@ -66,33 +115,34 @@
             <a class="side-link"
                asp-controller="Message"
                asp-action="StarredMessages"
-               data-page="sent"
+               data-page="starred"
                data-tip="Yıldızlı Mesajlar">
                 <i class="bi bi-star"></i>
                 <span class="lbl">Yıldızlı Mesajlar</span>
+                <span class="side-badge muted">@favoriteCount</span>
             </a>
         </li>
 
         <li>
             <a class="side-link"
-               href="@Url.Action("Trash", "Message")"
+               asp-controller="Message"
+               asp-action="Trash"
                data-page="trash"
                data-tip="Çöp Kutusu">
                 <i class="bi bi-trash3"></i>
                 <span class="lbl">Çöp Kutusu</span>
-                <span class="side-badge muted" id="badgeTrash"></span>
+                <span class="side-badge muted">@trashCount</span>
             </a>
         </li>
 
     </ul>
-
     <div class="nav-section-title">Hesap</div>
 
     <ul class="side-nav">
 
         <li>
             <a class="side-link"
-               href="#profile"
+               href="/Account/Profile"
                data-page="profile"
                data-tip="Profilim">
                 <i class="bi bi-person-circle"></i>
@@ -102,7 +152,7 @@
 
         <li>
             <a class="side-link"
-               href="#settings"
+               href="/Account/Settings"
                data-page="settings"
                data-tip="Ayarlar">
                 <i class="bi bi-gear"></i>
@@ -112,33 +162,38 @@
 
     </ul>
 
+    <!-- ETİKETLER -->
     <div class="nav-section-title">Etiketler</div>
 
-    <ul class="side-labels">
+    <div class="sidebar-labels" id="sidebarLabels">
 
-        <li>
-            <a data-label="İş" data-tip="İş">
-                <span class="dot" style="background:#8B7FD6"></span>
-                <span class="lbl">İş</span>
+        @foreach (var category in _context.Categories.ToList())
+        {
+            <a href="/Message/CategoryMessages/@category.CategoryId"
+               class="label-link"
+               data-tip="@category.CategoryName">
+
+                <span class="label-dot"></span>
+                <span class="label-name">@category.CategoryName</span>
             </a>
-        </li>
+        }
 
-        <li>
-            <a data-label="Kişisel" data-tip="Kişisel">
-                <span class="dot" style="background:#5CC09A"></span>
-                <span class="lbl">Kişisel</span>
-            </a>
-        </li>
+        @if (_context.Categories.Count() > 3)
+        {
+            <button type="button"
+                    class="labels-toggle"
+                    id="labelsToggle"
+                    aria-expanded="false"
+                    onclick="toggleLabels()">
 
-        <li>
-            <a data-label="Fatura" data-tip="Fatura">
-                <span class="dot" style="background:#EBA27A"></span>
-                <span class="lbl">Fatura</span>
-            </a>
-        </li>
+                <i class="bi bi-chevron-down"></i>
+                <span>Daha fazla</span>
+            </button>
+        }
 
-    </ul>
+    </div>
 
+    <!-- DEPOLAMA -->
     <div class="storage-card" data-tip="Depolama · 9,3 / 15 GB">
 
         <div class="top">
@@ -163,3 +218,370 @@
 </aside>
 
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<script>
+    function toggleLabels() {
+        const sidebarLabels = document.getElementById("sidebarLabels");
+        const button = document.getElementById("labelsToggle");
+
+        if (!sidebarLabels || !button) return;
+
+        const expanded = sidebarLabels.classList.toggle("expanded");
+
+        localStorage.setItem("mailoraLabelsExpanded", expanded);
+
+        button.setAttribute("aria-expanded", expanded);
+
+        button.querySelector("span").textContent =
+            expanded ? "Daha az" : "Daha fazla";
+
+        button.querySelector("i").className =
+            expanded ? "bi bi-chevron-up" : "bi bi-chevron-down";
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const sidebarLabels = document.getElementById("sidebarLabels");
+        const button = document.getElementById("labelsToggle");
+
+        if (!sidebarLabels || !button) return;
+
+        const expanded =
+            localStorage.getItem("mailoraLabelsExpanded") === "true";
+
+        sidebarLabels.classList.toggle("expanded", expanded);
+
+        button.setAttribute("aria-expanded", expanded);
+
+        button.querySelector("span").textContent =
+            expanded ? "Daha az" : "Daha fazla";
+
+        button.querySelector("i").className =
+            expanded ? "bi bi-chevron-up" : "bi bi-chevron-down";
+    });
+    // Aktif sidebar menüsünü otomatik belirle
+    const currentPath = window.location.pathname.toLowerCase();
+
+    document.querySelectorAll(".side-nav .side-link").forEach(link => {
+        link.classList.remove("active");
+
+        const page = link.dataset.page;
+
+        if (!page) return;
+
+        const pageRoutes = {
+            dashboard: "/message/dashboard",
+            inbox: "/message/inbox",
+            sendbox: "/message/sendbox",
+            drafts: "/message/drafts",
+            starred: "/message/starredmessages",
+            trash: "/message/trash"
+        };
+
+        if (pageRoutes[page] === currentPath) {
+            link.classList.add("active");
+        }
+    });
+</script>
+<style>
+    /* =========================================
+           MAILORA - SIDEBAR GENEL YAPI
+        ========================================= */
+
+    .app-sidebar {
+        height: 100vh !important;
+        max-height: 100vh !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        min-height: 0;
+        box-sizing: border-box;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(130, 120, 190, .25) transparent;
+    }
+
+        /* Sidebar scrollbar */
+        .app-sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .app-sidebar::-webkit-scrollbar-thumb {
+            background: rgba(130, 120, 190, .25);
+            border-radius: 10px;
+        }
+
+            .app-sidebar::-webkit-scrollbar-thumb:hover {
+                background: rgba(130, 120, 190, .45);
+            }
+
+
+        /* =========================================
+           SIDEBAR MENÜLERİ
+        ========================================= */
+
+        .app-sidebar .nav-link,
+        .app-sidebar a,
+        .app-sidebar .menu-item,
+        .app-sidebar .sidebar-link {
+            transition: all .2s ease;
+        }
+
+            /* Aktif menü */
+            .app-sidebar .nav-link.active,
+            .app-sidebar a.active,
+            .app-sidebar .menu-item.active,
+            .app-sidebar .sidebar-link.active,
+            .app-sidebar [aria-current="page"] {
+                background: #ffffff !important;
+                color: #8070ce !important;
+                border-radius: 12px !important;
+                font-weight: 600 !important;
+                box-shadow: 0 3px 10px rgba(120, 105, 200, .08) !important;
+            }
+
+                /* Aktif menü ikonları */
+                .app-sidebar .nav-link.active i,
+                .app-sidebar a.active i,
+                .app-sidebar .menu-item.active i,
+                .app-sidebar .sidebar-link.active i,
+                .app-sidebar [aria-current="page"] i {
+                    color: #8070ce !important;
+                }
+
+                /* Aktif menü hover */
+                .app-sidebar .nav-link.active:hover,
+                .app-sidebar a.active:hover,
+                .app-sidebar .menu-item.active:hover,
+                .app-sidebar .sidebar-link.active:hover {
+                    background: #ffffff !important;
+                    color: #7563c2 !important;
+                }
+
+            /* Aktif olmayan menü hover */
+            .app-sidebar .nav-link:not(.active):hover,
+            .app-sidebar a:not(.active):hover,
+            .app-sidebar .menu-item:not(.active):hover,
+            .app-sidebar .sidebar-link:not(.active):hover {
+                background: rgba(139, 121, 217, .10) !important;
+                color: #8070ce !important;
+                border-radius: 12px !important;
+            }
+
+                /* Hover ikonları */
+                .app-sidebar .nav-link:not(.active):hover i,
+                .app-sidebar a:not(.active):hover i,
+                .app-sidebar .menu-item:not(.active):hover i,
+                .app-sidebar .sidebar-link:not(.active):hover i {
+                    color: #8070ce !important;
+                }
+
+
+        /* =========================================
+           SIDEBAR SAYAÇ ROZETLERİ
+        ========================================= */
+
+        .app-sidebar .sidebar-badge,
+        .app-sidebar .menu-badge,
+        .app-sidebar .nav-badge,
+        .app-sidebar .badge {
+            background: #8b78d6 !important;
+            color: #ffffff !important;
+            border: none !important;
+            font-weight: 600 !important;
+            border-radius: 50px !important;
+        }
+
+            /* Sayaç hover */
+            .app-sidebar .sidebar-badge:hover,
+            .app-sidebar .menu-badge:hover,
+            .app-sidebar .nav-badge:hover,
+            .app-sidebar .badge:hover {
+                background: #7965c4 !important;
+                color: #ffffff !important;
+            }
+
+
+    /* =========================================
+           ETİKET ALANI
+        ========================================= */
+
+    .sidebar-labels {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 2px 8px;
+    }
+
+        /* Etiket bağlantıları */
+        .sidebar-labels .label-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--sidebar-text, #60657c);
+            font-size: 13px;
+            transition: all .2s ease;
+            min-width: 0;
+        }
+
+            /* Etiket hover */
+            .sidebar-labels .label-link:hover {
+                background: rgba(125, 110, 210, .10);
+                color: #7969ce;
+                transform: translateX(2px);
+            }
+
+        /* Etiket noktaları */
+        .sidebar-labels .label-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            min-width: 8px;
+            border-radius: 50%;
+            background: #8b79d9;
+        }
+
+        /* Etiket nokta renkleri */
+        .sidebar-labels .label-link:nth-of-type(3n+2) .label-dot {
+            background: #56b995;
+        }
+
+        .sidebar-labels .label-link:nth-of-type(3n+3) .label-dot {
+            background: #e5a16d;
+        }
+
+        /* Etiket isimleri */
+        .sidebar-labels .label-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+
+        /* =========================================
+           İLK 3 ETİKET
+        ========================================= */
+
+        /* İlk 3 dışındaki etiketleri gizle */
+        .sidebar-labels:not(.expanded) .label-link:nth-child(n+4) {
+            display: none;
+        }
+
+
+        /* =========================================
+           DAHA FAZLA / DAHA AZ BUTONU
+        ========================================= */
+
+        .sidebar-labels .labels-toggle {
+            display: flex !important;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            width: 100%;
+            padding: 8px 12px;
+            margin-top: 4px;
+            border: none !important;
+            outline: none;
+            background: transparent !important;
+            color: #8b79d9;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            box-shadow: none !important;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+            /* Daha fazla hover */
+            .sidebar-labels .labels-toggle:hover {
+                background: rgba(125, 110, 210, .10) !important;
+                color: #7965c4 !important;
+            }
+
+            /* Buton ikonu */
+            .sidebar-labels .labels-toggle i {
+                font-size: 12px;
+            }
+
+
+    /* =========================================
+           RESPONSIVE
+        ========================================= */
+
+    @@media (max-width: 768px) {
+
+        .app-sidebar {
+            max-height: 100vh !important;
+        }
+
+        .sidebar-labels .label-link {
+            padding: 8px 10px;
+        }
+    }
+    /* =========================================
+       MAILORA - SIDEBAR AKTİF MENÜ
+    ========================================= */
+
+    /* Bütün sidebar menü bağlantıları */
+    .app-sidebar .side-nav .side-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all .2s ease;
+        border-radius: 12px;
+    }
+
+        /* Aktif menü */
+        .app-sidebar .side-nav .side-link.active {
+            background: #ffffff !important;
+            color: #8070ce !important;
+            font-weight: 600 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 3px 10px rgba(120, 105, 200, .08) !important;
+        }
+
+            /* Aktif menü ikonu */
+            .app-sidebar .side-nav .side-link.active i {
+                color: #8070ce !important;
+            }
+
+            /* Aktif menü hover */
+            .app-sidebar .side-nav .side-link.active:hover {
+                background: #ffffff !important;
+                color: #7563c2 !important;
+            }
+
+        /* Aktif olmayan menü hover */
+        .app-sidebar .side-nav .side-link:not(.active):hover {
+            background: rgba(139, 121, 217, .10) !important;
+            color: #8070ce !important;
+            border-radius: 12px !important;
+        }
+
+            /* Hover ikonu */
+            .app-sidebar .side-nav .side-link:not(.active):hover i {
+                color: #8070ce !important;
+            }
+
+        /* Aktif olmayan menülerin ikonları */
+        .app-sidebar .side-nav .side-link:not(.active) i {
+            transition: color .2s ease;
+        }
+
+    /* Sidebar sayaçları */
+    .app-sidebar .side-nav .side-badge {
+        background: #8b78d6 !important;
+        color: #ffffff !important;
+        border: none !important;
+        font-weight: 600 !important;
+        border-radius: 50px !important;
+    }
+
+    /* Sayaçların aktif menüde de mor kalması */
+    .app-sidebar .side-nav .side-link.active .side-badge {
+        background: #8b78d6 !important;
+        color: #ffffff !important;
+    }
+
+</style>

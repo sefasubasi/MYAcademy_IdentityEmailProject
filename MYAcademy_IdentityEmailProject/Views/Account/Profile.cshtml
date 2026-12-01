@@ -1,0 +1,330 @@
+﻿@model MYAcademy_IdentityEmailProject.Entities.AppUser
+
+@{
+    ViewData["Title"] = "Profilim";
+    ViewData["ActiveMenu"] = "profile";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+
+<style>
+    .profile-wrapper {
+        padding: 20px 24px;
+    }
+
+    .profile-card {
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 5px 22px rgba(30,40,70,.06);
+    }
+
+    .profile-header {
+        background: linear-gradient(120deg, #667eea, #7650a8);
+        padding: 22px 28px;
+        color: white;
+    }
+
+    .profile-avatar {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid white;
+    }
+
+    .profile-avatar-placeholder {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        background: rgba(255,255,255,.2);
+        border: 3px solid white;
+    }
+
+    .profile-body {
+        padding: 24px 28px;
+    }
+
+    .profile-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #656b7d;
+        margin-bottom: 6px;
+    }
+
+    .profile-input {
+        border: 1px solid #e6e9f0;
+        border-radius: 10px;
+        background: #fafbfe;
+        padding: 9px 12px;
+        font-size: 14px;
+    }
+
+        .profile-input:focus {
+            background: white;
+            border-color: #8175d8;
+            box-shadow: 0 0 0 3px rgba(129,117,216,.10);
+        }
+
+        .profile-input[readonly] {
+            background: #f0f2f6;
+            color: #858b99;
+        }
+
+    .profile-upload {
+        border: 1px dashed #d7dbea;
+        border-radius: 12px;
+        background: #fafbff;
+        padding: 12px 15px;
+    }
+
+    .profile-save {
+        background: linear-gradient(120deg, #667eea, #7650a8);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+        .profile-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 14px rgba(102,126,234,.25);
+            color: white;
+        }
+
+    .profile-title {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 3px;
+    }
+
+    @@media(max-width:768px) {
+        .profile-wrapper {
+            padding: 12px;
+        }
+
+        .profile-body {
+            padding: 18px;
+        }
+
+        .profile-header {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="profile-wrapper">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="profile-title">Profilim</h3>
+            <small class="text-muted">Hesap bilgilerinizi yönetin.</small>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success py-2">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger py-2">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="profile-card">
+
+        <!-- Üst profil alanı -->
+        <div class="profile-header">
+
+            <div class="d-flex align-items-center gap-3">
+
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img id="profilePreview"
+                         src="@Model.ImageUrl"
+                         class="profile-avatar"
+                         alt="Profil fotoğrafı" />
+                }
+                else
+                {
+                    <div class="profile-avatar-placeholder" id="profilePlaceholder">
+                        <i class="bi bi-person"></i>
+                    </div>
+                }
+
+                <div>
+                    <h4 class="fw-bold mb-1">
+                        @(Model.Name ?? "") @(Model.Surname ?? "")
+                    </h4>
+
+                    <small class="opacity-75">
+                        <i class="bi bi-envelope me-1"></i>
+                        @Model.Email
+                    </small>
+
+                    <div class="mt-2">
+                        <span class="badge bg-white text-dark rounded-pill px-3 py-2">
+                            <i class="bi bi-person me-1"></i>
+                            @Model.UserName
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Form -->
+        <div class="profile-body">
+
+            <form asp-controller="Account"
+                  asp-action="Edit"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-2"></div>
+
+                <div class="row g-3">
+
+                    <!-- Ad -->
+                    <div class="col-md-6">
+                        <label class="profile-label">Ad</label>
+
+                        <input name="Name"
+                               value="@Model.Name"
+                               class="form-control profile-input"
+                               placeholder="Ad" />
+                    </div>
+
+                    <!-- Soyad -->
+                    <div class="col-md-6">
+                        <label class="profile-label">Soyad</label>
+
+                        <input name="Surname"
+                               value="@Model.Surname"
+                               class="form-control profile-input"
+                               placeholder="Soyad" />
+                    </div>
+
+                    <!-- Kullanıcı adı -->
+                    <div class="col-md-6">
+                        <label class="profile-label">Kullanıcı Adı</label>
+
+                        <input value="@Model.UserName"
+                               class="form-control profile-input"
+                               readonly />
+                    </div>
+
+                    <!-- E-posta -->
+                    <div class="col-md-6">
+                        <label class="profile-label">E-posta</label>
+
+                        <input value="@Model.Email"
+                               class="form-control profile-input"
+                               readonly />
+                    </div>
+
+                    <!-- Telefon -->
+                    <div class="col-md-6">
+                        <label class="profile-label">Telefon</label>
+
+                        <input name="PhoneNumber"
+                               value="@Model.PhoneNumber"
+                               class="form-control profile-input"
+                               placeholder="Telefon numarası" />
+                    </div>
+
+                    <!-- Hakkımda -->
+                    <div class="col-md-6">
+                        <label class="profile-label">Hakkımda</label>
+
+                        <textarea name="Description"
+                                  class="form-control profile-input"
+                                  rows="2"
+                                  placeholder="Kendiniz hakkında...">@Model.Description</textarea>
+                    </div>
+
+                    <!-- Fotoğraf -->
+                    <div class="col-12">
+
+                        <label class="profile-label">Profil Fotoğrafı</label>
+
+                        <div class="profile-upload">
+
+                            <input type="file"
+                                   name="ProfileImage"
+                                   id="ProfileImage"
+                                   class="form-control profile-input"
+                                   accept=".jpg,.jpeg,.png,.webp" />
+
+                            <small class="text-muted mt-2 d-block">
+                                <i class="bi bi-info-circle me-1"></i>
+                                JPG, PNG veya WEBP · Maksimum 5 MB
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Güncelle -->
+                <div class="d-flex justify-content-end mt-3">
+
+                    <button type="submit" class="profile-save">
+                        <i class="bi bi-check2-circle me-2"></i>
+                        Profili Güncelle
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const profileInput = document.getElementById("ProfileImage");
+
+    if (profileInput) {
+        profileInput.addEventListener("change", function (event) {
+            const file = event.target.files[0];
+
+            if (file) {
+                let preview = document.getElementById("profilePreview");
+
+                if (!preview) {
+                    const placeholder = document.getElementById("profilePlaceholder");
+
+                    preview = document.createElement("img");
+                    preview.id = "profilePreview";
+                    preview.className = "profile-avatar";
+                    preview.alt = "Profil fotoğrafı";
+
+                    placeholder.replaceWith(preview);
+                }
+
+                preview.src = URL.createObjectURL(file);
+            }
+        });
+    }
+</script>

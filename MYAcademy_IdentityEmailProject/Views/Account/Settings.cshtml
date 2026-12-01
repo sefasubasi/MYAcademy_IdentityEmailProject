@@ -1,0 +1,732 @@
+﻿@model MYAcademy_IdentityEmailProject.Models.ChangePasswordViewModel
+
+@{
+    ViewData["Title"] = "Ayarlarım";
+    ViewData["ActiveMenu"] = "settings";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+
+<div class="settings-page">
+
+    <!-- PAGE HEADER -->
+    <div class="settings-heading">
+        <div>
+            <h2>Ayarlar</h2>
+            <p>Hesabınızın güvenlik ve bildirim ayarlarını yönetin.</p>
+        </div>
+    </div>
+
+    <!-- SUCCESS MESSAGES -->
+    @if (TempData["SettingsSuccess"] != null)
+    {
+        <div class="settings-alert success-alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>@TempData["SettingsSuccess"]</span>
+        </div>
+    }
+
+    @if (TempData["NotificationSuccess"] != null)
+    {
+        <div class="settings-alert success-alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>@TempData["NotificationSuccess"]</span>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="settings-alert error-alert">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>@TempData["ErrorMessage"]</span>
+        </div>
+    }
+
+    <!-- SETTINGS CONTAINER -->
+    <div class="settings-container">
+
+        <div class="settings-content">
+
+            <!-- CHANGE PASSWORD -->
+            <div class="settings-content-card">
+
+                <div class="settings-section-heading">
+
+                    <div class="settings-section-icon">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+
+                    <div>
+                        <h4>Şifre Değiştir</h4>
+                        <p>Hesabınızı güvende tutmak için şifrenizi güncelleyin.</p>
+                    </div>
+
+                </div>
+
+                <form asp-controller="Account"
+                      asp-action="Settings"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="settings-validation"></div>
+
+                    <!-- CURRENT PASSWORD -->
+                    <div class="settings-form-group">
+
+                        <label asp-for="CurrentPassword">
+                            Mevcut Şifre
+                        </label>
+
+                        <div class="password-input-wrapper">
+
+                            <input asp-for="CurrentPassword"
+                                   class="form-control settings-input"
+                                   placeholder="Mevcut şifrenizi giriniz"
+                                   autocomplete="current-password" />
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    onclick="togglePassword(this)">
+                                <i class="bi bi-eye"></i>
+                            </button>
+
+                        </div>
+
+                        <span asp-validation-for="CurrentPassword"
+                              class="settings-error"></span>
+
+                    </div>
+
+                    <!-- NEW PASSWORD -->
+                    <div class="settings-form-group">
+
+                        <label asp-for="NewPassword">
+                            Yeni Şifre
+                        </label>
+
+                        <div class="password-input-wrapper">
+
+                            <input asp-for="NewPassword"
+                                   class="form-control settings-input"
+                                   placeholder="Yeni şifrenizi giriniz"
+                                   autocomplete="new-password" />
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    onclick="togglePassword(this)">
+                                <i class="bi bi-eye"></i>
+                            </button>
+
+                        </div>
+
+                        <span asp-validation-for="NewPassword"
+                              class="settings-error"></span>
+
+                    </div>
+
+                    <!-- CONFIRM PASSWORD -->
+                    <div class="settings-form-group">
+
+                        <label asp-for="ConfirmPassword">
+                            Yeni Şifre Tekrar
+                        </label>
+
+                        <div class="password-input-wrapper">
+
+                            <input asp-for="ConfirmPassword"
+                                   class="form-control settings-input"
+                                   placeholder="Yeni şifrenizi tekrar giriniz"
+                                   autocomplete="new-password" />
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    onclick="togglePassword(this)">
+                                <i class="bi bi-eye"></i>
+                            </button>
+
+                        </div>
+
+                        <span asp-validation-for="ConfirmPassword"
+                              class="settings-error"></span>
+
+                    </div>
+
+                    <!-- PASSWORD INFO -->
+                    <div class="password-requirements">
+                        <i class="bi bi-info-circle"></i>
+                        <span>Yeni şifreniz en az 6 karakter olmalıdır.</span>
+                    </div>
+
+                    <!-- BUTTON -->
+                    <div class="settings-form-actions">
+
+                        <button type="submit"
+                                class="settings-save-btn">
+                            <i class="bi bi-check2"></i>
+                            Şifreyi Güncelle
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <!-- NOTIFICATION SETTINGS -->
+            <div class="settings-content-card notification-card">
+
+                <div class="settings-section-heading">
+
+                    <div class="settings-section-icon notification-icon">
+                        <i class="bi bi-bell"></i>
+                    </div>
+
+                    <div>
+                        <h4>Bildirim Tercihleri</h4>
+                        <p>Bildirim tercihlerinizi kişiselleştirin.</p>
+                    </div>
+
+                </div>
+
+                <form asp-controller="Account"
+                      asp-action="UpdateNotificationSettings"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <!-- NEW MESSAGE NOTIFICATIONS -->
+                    <div class="notification-option">
+
+                        <div class="notification-option-info">
+                            <strong>Yeni mesaj bildirimleri</strong>
+                            <small>
+                                Yeni mesaj bildirimleri tercihini etkin tut.
+                            </small>
+                        </div>
+
+                        <label class="settings-switch">
+
+                            <input type="checkbox"
+                                   name="enableMessageNotifications"
+                                   value="true"
+                                   checked="@ViewBag.EnableMessageNotifications" />
+
+                            <span class="settings-switch-slider"></span>
+
+                        </label>
+
+                    </div>
+
+                    <!-- UNREAD REMINDERS -->
+                    <div class="notification-option">
+
+                        <div class="notification-option-info">
+                            <strong>Okunmamış mesaj hatırlatmaları</strong>
+                            <small>
+                                Okunmamış mesaj hatırlatmaları tercihini etkin tut.
+                            </small>
+                        </div>
+
+                        <label class="settings-switch">
+
+                            <input type="checkbox"
+                                   name="enableUnreadReminders"
+                                   value="true"
+                                   checked="@ViewBag.EnableUnreadReminders" />
+
+                            <span class="settings-switch-slider"></span>
+
+                        </label>
+
+                    </div>
+
+                    <!-- SAVE BUTTON -->
+                    <div class="settings-form-actions">
+
+                        <button type="submit"
+                                class="settings-save-btn">
+                            <i class="bi bi-check2"></i>
+                            Tercihleri Kaydet
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        // PASSWORD VISIBILITY
+        function togglePassword(button) {
+
+            const wrapper = button.closest('.password-input-wrapper');
+            const input = wrapper.querySelector('input');
+            const icon = button.querySelector('i');
+
+            if (input.type === 'password') {
+
+                input.type = 'text';
+
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+
+            } else {
+
+                input.type = 'password';
+
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+
+            }
+
+        }
+
+    </script>
+
+}
+<style>
+    /* =========================================
+       MAILORA SETTINGS PAGE
+    ========================================= */
+
+    .settings-page {
+        padding-bottom: 35px;
+        width: 100%;
+    }
+
+    /* PAGE HEADER */
+
+    .settings-heading {
+        margin-bottom: 25px;
+    }
+
+        .settings-heading h2 {
+            color: #34384f;
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .settings-heading p {
+            color: #858ba3;
+            font-size: 13px;
+            margin: 0;
+        }
+
+    /* MAIN CONTAINER */
+
+    .settings-container {
+        display: block;
+        width: 100%;
+    }
+
+    .settings-content {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
+    }
+
+    /* CARDS */
+
+    .settings-content-card {
+        background: #ffffff;
+        border: 1px solid #eeeef7;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 4px 18px rgba(35, 35, 80, .035);
+        width: 100%;
+        transition: box-shadow .2s ease;
+    }
+
+        .settings-content-card:hover {
+            box-shadow: 0 7px 24px rgba(35, 35, 80, .055);
+        }
+
+    /* SECTION HEADER */
+
+    .settings-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding-bottom: 22px;
+        margin-bottom: 25px;
+        border-bottom: 1px solid #f0f0f7;
+    }
+
+    .settings-section-icon {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        background: #eee9ff;
+        color: #8876d8;
+        font-size: 20px;
+    }
+
+    .settings-section-heading h4 {
+        font-size: 17px;
+        font-weight: 700;
+        color: #34384f;
+        margin-bottom: 5px;
+    }
+
+    .settings-section-heading p {
+        font-size: 12px;
+        color: #9298aa;
+        margin: 0;
+    }
+
+    /* FORM GROUP */
+
+    .settings-form-group {
+        margin-bottom: 22px;
+    }
+
+        .settings-form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #505570;
+            margin-bottom: 8px;
+        }
+
+    /* INPUT */
+
+    .settings-input {
+        height: 46px;
+        border: 1px solid #e8e8f2 !important;
+        border-radius: 11px !important;
+        padding: 10px 14px;
+        font-size: 13px;
+        color: #505570;
+        background: #fafaff !important;
+        box-shadow: none !important;
+        width: 100%;
+        transition: all .2s ease;
+    }
+
+        .settings-input:focus {
+            border-color: #a295e5 !important;
+            background: #ffffff !important;
+            box-shadow: 0 0 0 3px rgba(147, 131, 223, .08) !important;
+        }
+
+    /* PASSWORD INPUT */
+
+    .password-input-wrapper {
+        position: relative;
+        width: 100%;
+    }
+
+        .password-input-wrapper .settings-input {
+            padding-right: 45px;
+        }
+
+    .password-toggle {
+        position: absolute;
+        right: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: #9298aa;
+        font-size: 16px;
+        cursor: pointer;
+        padding: 5px;
+        transition: color .2s ease;
+    }
+
+        .password-toggle:hover {
+            color: #8876d8;
+        }
+
+    /* VALIDATION */
+
+    .settings-error {
+        display: block;
+        font-size: 11px;
+        color: #df8585;
+        margin-top: 6px;
+    }
+
+    .settings-validation {
+        color: #df8585;
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+
+        .settings-validation ul {
+            padding-left: 18px;
+            margin-bottom: 0;
+        }
+
+    /* PASSWORD INFO */
+
+    .password-requirements {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        background: #f7f5ff;
+        border: 1px solid #eee9ff;
+        border-radius: 11px;
+        padding: 13px 15px;
+        font-size: 12px;
+        color: #8272c6;
+        margin-bottom: 25px;
+    }
+
+        .password-requirements i {
+            font-size: 15px;
+        }
+
+    /* BUTTON AREA */
+
+    .settings-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 10px;
+    }
+
+    /* SAVE BUTTON */
+
+    .settings-save-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: none;
+        border-radius: 12px;
+        padding: 13px 20px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #9383df, #7867cb);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .25s ease;
+        box-shadow: 0 5px 14px rgba(126, 108, 205, .18);
+    }
+
+        .settings-save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(126, 108, 205, .28);
+            background: linear-gradient(135deg, #9d8be8, #8170d4);
+        }
+
+        .settings-save-btn:active {
+            transform: translateY(0);
+        }
+
+    /* ALERTS */
+
+    .settings-alert {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        font-size: 13px;
+        animation: settingsAlertIn .3s ease;
+    }
+
+    .success-alert {
+        background: #eaf8f1;
+        border: 1px solid #d7f0e3;
+        color: #409b73;
+    }
+
+        .success-alert i {
+            font-size: 18px;
+        }
+
+    .error-alert {
+        background: #fff0f0;
+        border: 1px solid #f5dada;
+        color: #cf6262;
+    }
+
+    @@keyframes settingsAlertIn {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* NOTIFICATION CARD */
+
+    .notification-card {
+        margin-top: 0;
+    }
+
+    .notification-icon {
+        background: #e3f4ff;
+        color: #56a2d2;
+    }
+
+    /* NOTIFICATION OPTIONS */
+
+    .notification-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 20px 0;
+        border-bottom: 1px solid #f0f0f7;
+    }
+
+        .notification-option:last-of-type {
+            border-bottom: none;
+        }
+
+    .notification-option-info {
+        flex: 1;
+    }
+
+        .notification-option-info strong {
+            display: block;
+            color: #505570;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .notification-option-info small {
+            color: #9298aa;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+    /* TOGGLE SWITCH */
+
+    .settings-switch {
+        position: relative;
+        display: inline-block;
+        width: 46px;
+        height: 25px;
+        min-width: 46px;
+        margin: 0;
+    }
+
+        .settings-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .settings-switch-slider {
+        position: absolute;
+        inset: 0;
+        background: #d9dce7;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: .3s ease;
+    }
+
+        .settings-switch-slider:before {
+            content: "";
+            position: absolute;
+            width: 19px;
+            height: 19px;
+            left: 3px;
+            top: 3px;
+            background: #ffffff;
+            border-radius: 50%;
+            transition: .3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .12);
+        }
+
+    .settings-switch input:checked + .settings-switch-slider {
+        background: #9383df;
+    }
+
+        .settings-switch input:checked + .settings-switch-slider:before {
+            transform: translateX(21px);
+        }
+
+    .settings-switch:hover .settings-switch-slider {
+        box-shadow: 0 0 0 3px rgba(147, 131, 223, .08);
+    }
+
+    /* RESPONSIVE */
+
+    @@media (max-width: 992px) {
+
+        .settings-content-card {
+            padding: 24px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+
+        .settings-heading h2 {
+            font-size: 22px;
+        }
+
+        .settings-content-card {
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .settings-section-heading {
+            gap: 12px;
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+        }
+
+        .settings-section-icon {
+            width: 43px;
+            height: 43px;
+            min-width: 43px;
+            font-size: 18px;
+        }
+
+        .settings-section-heading h4 {
+            font-size: 15px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+
+        .settings-form-actions {
+            justify-content: stretch;
+        }
+
+        .settings-save-btn {
+            width: 100%;
+        }
+
+        .notification-option {
+            gap: 12px;
+            padding: 17px 0;
+        }
+
+        .notification-option-info small {
+            line-height: 1.6;
+        }
+
+        .password-requirements {
+            align-items: flex-start;
+        }
+    }
+</style>
