@@ -131,7 +131,7 @@ The custom error pages help improve usability by replacing default error respons
 
 | 401 Unauthorized | 403 Forbidden | 404 Not Found |
 |---|---|---|
-| ![401](wwwroot/Images/401.png) | ![403](wwwroot/Images/403.png) | ![404](wwwroot/Images/404.png) |
+| ![401](MYAcademy_IdentityEmailProject/wwwroot/Images/401.png) | ![403](MYAcademy_IdentityEmailProject/wwwroot/Images/403.png) | ![404](MYAcademy_IdentityEmailProject/wwwroot/Images/404.png) |
 
 ## Features
 
