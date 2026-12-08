@@ -9,8 +9,7 @@ namespace MYAcademy_IdentityEmailProject.Models
         public string CurrentPassword { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Yeni şifrenizi giriniz.")]
-        [StringLength(100, MinimumLength = 6,
-            ErrorMessage = "Şifre en az 6 karakter olmalıdır.")]
+        [StringLength(100, MinimumLength = 6,ErrorMessage = "Şifre en az 6 karakter olmalıdır.")]
         [DataType(DataType.Password)]
         public string NewPassword { get; set; } = string.Empty;
 
