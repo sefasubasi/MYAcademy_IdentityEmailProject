@@ -28,10 +28,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return RedirectToAction("SignIn", "Login");
 
-            var values = _context.Messages
-                .Where(x => x.ReceiverEmail == user.Email && !x.IsDeletedByReceiver)
-                .OrderByDescending(x => x.SendDate)
-                .ToList();
+            var values = _context.Messages.Where(x => x.ReceiverEmail == user.Email && !x.IsDeletedByReceiver).OrderByDescending(x => x.SendDate).ToList();
 
             return View(values);
         }
@@ -74,7 +71,6 @@ namespace MYAcademy_IdentityEmailProject.Controllers
                 return View(message);
             }
 
-            // Taslak düzenlenerek gönderiliyorsa mevcut kaydı güncelle.
             if (message.MessageId > 0)
             {
                 var existingDraft = await _context.Messages.FirstOrDefaultAsync(x =>
@@ -138,10 +134,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return Unauthorized();
 
-            var message = await _context.Messages
-                .FirstOrDefaultAsync(x =>
-                    x.MessageId == id &&
-                    x.ReceiverEmail == user.Email);
+            var message = await _context.Messages.FirstOrDefaultAsync(x =>x.MessageId == id && x.ReceiverEmail == user.Email);
 
             if (message == null)
                 return NotFound();
@@ -155,10 +148,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
                 MessageDetail = ""
             };
 
-            ViewBag.Categories = new SelectList(
-                _context.Categories.ToList(),
-                "CategoryId",
-                "CategoryName");
+            ViewBag.Categories = new SelectList( _context.Categories.ToList(), "CategoryId", "CategoryName");
 
             return View("CreateMessage", replyMessage);
         }
@@ -171,10 +161,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return Unauthorized();
 
-            var message = await _context.Messages
-                .FirstOrDefaultAsync(x =>
-                    x.MessageId == id &&
-                    (x.ReceiverEmail == user.Email || x.SenderEmail == user.Email));
+            var message = await _context.Messages.FirstOrDefaultAsync(x => x.MessageId == id && (x.ReceiverEmail == user.Email || x.SenderEmail == user.Email));
 
             if (message == null)
                 return NotFound();
@@ -182,20 +169,14 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             var forwardMessage = new Message
             {
                 ReceiverEmail = "",
-                Subject = message.Subject.StartsWith("Fwd:", StringComparison.OrdinalIgnoreCase)
-                    ? message.Subject
-                    : "Fwd: " + message.Subject,
-                MessageDetail = $"\n\n---------- İletilen Mesaj ----------\n" +
+                Subject = message.Subject.StartsWith("Fwd:", StringComparison.OrdinalIgnoreCase) ? message.Subject : "Fwd: " + message.Subject, MessageDetail = $"\n\n---------- İletilen Mesaj ----------\n" +
                                $"Gönderen: {message.SenderEmail}\n" +
                                $"Tarih: {message.SendDate:dd.MM.yyyy HH:mm}\n" +
                                $"Konu: {message.Subject}\n\n" +
                                $"{message.MessageDetail}"
             };
 
-            ViewBag.Categories = new SelectList(
-                _context.Categories.ToList(),
-                "CategoryId",
-                "CategoryName");
+            ViewBag.Categories = new SelectList(_context.Categories.ToList(),"CategoryId","CategoryName");
 
             return View("CreateMessage", forwardMessage);
         }
@@ -207,12 +188,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return Unauthorized();
 
-            var values = await _context.Messages
-                .Where(x => x.SenderEmail == user.Email
-                            && !x.IsDeletedBySender
-                            && !x.IsDraft)
-                .OrderByDescending(x => x.SendDate)
-                .ToListAsync();
+            var values = await _context.Messages.Where(x => x.SenderEmail == user.Email && !x.IsDeletedBySender && !x.IsDraft).OrderByDescending(x => x.SendDate).ToListAsync();
 
             return View(values);
         }
@@ -225,12 +201,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return Unauthorized();
 
-            var drafts = await _context.Messages
-                .Where(x => x.SenderEmail == user.Email
-                            && x.IsDraft
-                            && !x.IsDeletedBySender)
-                .OrderByDescending(x => x.SendDate)
-                .ToListAsync();
+            var drafts = await _context.Messages.Where(x => x.SenderEmail == user.Email && x.IsDraft && !x.IsDeletedBySender).OrderByDescending(x => x.SendDate).ToListAsync();
 
             return View(drafts);
         }
@@ -243,10 +214,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return Unauthorized();
 
-            var draft = await _context.Messages
-                .FirstOrDefaultAsync(x => x.MessageId == id
-                                         && x.SenderEmail == user.Email
-                                         && x.IsDraft);
+            var draft = await _context.Messages.FirstOrDefaultAsync(x => x.MessageId == id && x.SenderEmail == user.Email && x.IsDraft);
 
             if (draft == null)
                 return NotFound();
@@ -265,10 +233,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return Unauthorized();
 
-            var draft = await _context.Messages
-                .FirstOrDefaultAsync(x => x.MessageId == message.MessageId
-                                         && x.SenderEmail == user.Email
-                                         && x.IsDraft);
+            var draft = await _context.Messages.FirstOrDefaultAsync(x => x.MessageId == message.MessageId && x.SenderEmail == user.Email && x.IsDraft);
 
             if (draft == null)
                 return NotFound();
@@ -278,9 +243,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             draft.MessageDetail = message.MessageDetail;
             draft.CategoryId = message.CategoryId;
             draft.SendDate = DateTime.Now;
-
             await _context.SaveChangesAsync();
-
             return RedirectToAction("Drafts");
         }
         [HttpGet]
@@ -292,14 +255,11 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return RedirectToAction("SignIn", "Login");
 
-            var message = await _context.Messages.FirstOrDefaultAsync(x =>
-                x.MessageId == id &&
-                (x.ReceiverEmail == user.Email || x.SenderEmail == user.Email));
+            var message = await _context.Messages.FirstOrDefaultAsync(x =>x.MessageId == id &&(x.ReceiverEmail == user.Email || x.SenderEmail == user.Email));
 
             if (message == null)
                 return NotFound();
 
-            // Mesaj sadece alıcı tarafından açıldığında okunmuş olarak işaretlenir.
             if (message.ReceiverEmail == user.Email && !message.IsRead)
             {
                 message.IsRead = true;
@@ -351,10 +311,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (ids.Count == 0)
                 return BadRequest();
 
-            var messages = await _context.Messages
-                .Where(x => ids.Contains(x.MessageId) &&
-                    (x.SenderEmail == user.Email || x.ReceiverEmail == user.Email))
-                .ToListAsync();
+            var messages = await _context.Messages.Where(x => ids.Contains(x.MessageId) &&(x.SenderEmail == user.Email || x.ReceiverEmail == user.Email)).ToListAsync();
 
             foreach (var message in messages)
             {
@@ -386,12 +343,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return RedirectToAction("SignIn", "Login");
 
-            var values = _context.Messages
-                .Where(x =>
-                    (x.SenderEmail == user.Email && x.IsDeletedBySender) ||
-                    (x.ReceiverEmail == user.Email && x.IsDeletedByReceiver))
-                .OrderByDescending(x => x.SendDate)
-                .ToList();
+            var values = _context.Messages.Where(x =>(x.SenderEmail == user.Email && x.IsDeletedBySender) ||(x.ReceiverEmail == user.Email && x.IsDeletedByReceiver)).OrderByDescending(x => x.SendDate).ToList();
 
             return View(values);
         }
@@ -404,12 +356,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return Unauthorized();
 
-            var message = await _context.Messages.FirstOrDefaultAsync(x =>
-                x.MessageId == id &&
-                (
-                    (x.SenderEmail == user.Email && x.IsDeletedBySender) ||
-                    (x.ReceiverEmail == user.Email && x.IsDeletedByReceiver)
-                ));
+            var message = await _context.Messages.FirstOrDefaultAsync(x =>x.MessageId == id &&((x.SenderEmail == user.Email && x.IsDeletedBySender) ||(x.ReceiverEmail == user.Email && x.IsDeletedByReceiver)));
 
             if (message == null)
                 return NotFound();
@@ -433,10 +380,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return Unauthorized();
 
-            var message = await _context.Messages
-                .FirstOrDefaultAsync(x => x.MessageId == id &&
-                    ((x.SenderEmail == user.Email && x.IsDeletedBySender) ||
-                     (x.ReceiverEmail == user.Email && x.IsDeletedByReceiver)));
+            var message = await _context.Messages.FirstOrDefaultAsync(x => x.MessageId == id &&((x.SenderEmail == user.Email && x.IsDeletedBySender) ||(x.ReceiverEmail == user.Email && x.IsDeletedByReceiver)));
 
             if (message == null)
                 return NotFound();
@@ -446,18 +390,10 @@ namespace MYAcademy_IdentityEmailProject.Controllers
 
             if (deletedBySender || deletedByReceiver)
             {
-                if ((message.IsDeletedBySender && message.IsDeletedByReceiver) ||
-                    (message.SenderEmail == user.Email && message.IsDeletedByReceiver) ||
-                    (message.ReceiverEmail == user.Email && message.IsDeletedBySender))
-                {
+                if ((message.IsDeletedBySender && message.IsDeletedByReceiver) ||(message.SenderEmail == user.Email && message.IsDeletedByReceiver) ||(message.ReceiverEmail == user.Email && message.IsDeletedBySender))
                     _context.Messages.Remove(message);
-                }
                 else
-                {
-                    // Sadece kendi silme durumunu sıfırlamak değil,
-                    // bu durumda mesajı tamamen silme mantığına geçiyoruz.
                     _context.Messages.Remove(message);
-                }
             }
 
             await _context.SaveChangesAsync();
@@ -474,11 +410,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return RedirectToAction("SignIn", "Login");
 
-            var deletedMessages = await _context.Messages
-                .Where(x =>
-                    (x.SenderEmail == user.Email && x.IsDeletedBySender) ||
-                    (x.ReceiverEmail == user.Email && x.IsDeletedByReceiver))
-                .ToListAsync();
+            var deletedMessages = await _context.Messages.Where(x =>(x.SenderEmail == user.Email && x.IsDeletedBySender) ||(x.ReceiverEmail == user.Email && x.IsDeletedByReceiver)).ToListAsync();
 
             _context.Messages.RemoveRange(deletedMessages);
 
@@ -496,10 +428,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return Unauthorized();
 
-            var message = await _context.Messages
-                .FirstOrDefaultAsync(x =>
-                    x.MessageId == id &&
-                    (x.SenderEmail == user.Email || x.ReceiverEmail == user.Email));
+            var message = await _context.Messages.FirstOrDefaultAsync(x =>x.MessageId == id &&(x.SenderEmail == user.Email || x.ReceiverEmail == user.Email));
 
             if (message == null)
                 return NotFound();
@@ -519,15 +448,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return Unauthorized();
 
-            var values = await _context.Messages
-                .Where(x =>
-                    x.IsFavorite &&
-                    (
-                        (x.SenderEmail == user.Email && !x.IsDeletedBySender) ||
-                        (x.ReceiverEmail == user.Email && !x.IsDeletedByReceiver)
-                    ))
-                .OrderByDescending(x => x.SendDate)
-                .ToListAsync();
+            var values = await _context.Messages.Where(x =>x.IsFavorite &&((x.SenderEmail == user.Email && !x.IsDeletedBySender) ||(x.ReceiverEmail == user.Email && !x.IsDeletedByReceiver))).OrderByDescending(x => x.SendDate).ToListAsync();
 
             return View(values);
         }
@@ -546,14 +467,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (category == null)
                 return NotFound();
 
-            var values = await _context.Messages
-                .Where(x =>
-                    x.ReceiverEmail == user.Email &&
-                    x.CategoryId == id &&
-                    !x.IsDeletedByReceiver &&
-                    !x.IsDraft)
-                .OrderByDescending(x => x.SendDate)
-                .ToListAsync();
+            var values = await _context.Messages.Where(x =>x.ReceiverEmail == user.Email &&x.CategoryId == id &&!x.IsDeletedByReceiver &&!x.IsDraft).OrderByDescending(x => x.SendDate).ToListAsync();
 
             ViewBag.CategoryName = category.CategoryName;
 
@@ -568,32 +482,15 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return RedirectToAction("SignIn", "Login");
 
-            var inboxQuery = _context.Messages.Where(x =>
-                x.ReceiverEmail == user.Email &&
-                !x.IsDeletedByReceiver &&
-                !x.IsDraft);
+            var inboxQuery = _context.Messages.Where(x =>x.ReceiverEmail == user.Email && !x.IsDeletedByReceiver && !x.IsDraft);
 
-            var sentQuery = _context.Messages.Where(x =>
-                x.SenderEmail == user.Email &&
-                !x.IsDeletedBySender &&
-                !x.IsDraft);
+            var sentQuery = _context.Messages.Where(x =>x.SenderEmail == user.Email && !x.IsDeletedBySender && !x.IsDraft);
 
-            var draftQuery = _context.Messages.Where(x =>
-                x.SenderEmail == user.Email &&
-                x.IsDraft &&
-                !x.IsDeletedBySender);
+            var draftQuery = _context.Messages.Where(x => x.SenderEmail == user.Email && x.IsDraft && !x.IsDeletedBySender);
 
-            var favoriteQuery = _context.Messages.Where(x =>
-                x.IsFavorite &&
-                (
-                    (x.SenderEmail == user.Email && !x.IsDeletedBySender) ||
-                    (x.ReceiverEmail == user.Email && !x.IsDeletedByReceiver)
-                ) &&
-                !x.IsDraft);
+            var favoriteQuery = _context.Messages.Where(x => x.IsFavorite &&((x.SenderEmail == user.Email && !x.IsDeletedBySender) ||(x.ReceiverEmail == user.Email && !x.IsDeletedByReceiver)) &&!x.IsDraft);
 
-            var trashQuery = _context.Messages.Where(x =>
-                (x.SenderEmail == user.Email && x.IsDeletedBySender) ||
-                (x.ReceiverEmail == user.Email && x.IsDeletedByReceiver));
+            var trashQuery = _context.Messages.Where(x =>(x.SenderEmail == user.Email && x.IsDeletedBySender) ||(x.ReceiverEmail == user.Email && x.IsDeletedByReceiver));
 
             ViewBag.InboxCount = await inboxQuery.CountAsync();
             ViewBag.SentCount = await sentQuery.CountAsync();
@@ -603,22 +500,12 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             ViewBag.TrashCount = await trashQuery.CountAsync();
 
             ViewBag.ReadCount = await inboxQuery.CountAsync(x => x.IsRead);
-            var categoryStats = await inboxQuery
-            .GroupBy(x => x.Category.CategoryName)
-            .Select(g => new
-            {
-                CategoryName = g.Key,
-                Count = g.Count()
-            })
-            .ToListAsync();
+            var categoryStats = await inboxQuery.GroupBy(x => x.Category.CategoryName).Select(g => new{ CategoryName = g.Key, Count = g.Count()}).ToListAsync();
 
             ViewBag.CategoryLabels = categoryStats.Select(x => x.CategoryName).ToList();
             ViewBag.CategoryCounts = categoryStats.Select(x => x.Count).ToList();
 
-            var recentMessages = await inboxQuery
-                .OrderByDescending(x => x.SendDate)
-                .Take(5)
-                .ToListAsync();
+            var recentMessages = await inboxQuery.OrderByDescending(x => x.SendDate).Take(5).ToListAsync();
 
             return View(recentMessages);
         }
@@ -632,13 +519,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null)
                 return Unauthorized();
 
-            var messages = await _context.Messages
-                .Where(x =>
-                    ids.Contains(x.MessageId) &&
-                    x.ReceiverEmail == user.Email &&
-                    !x.IsDeletedByReceiver &&
-                    !x.IsDraft)
-                .ToListAsync();
+            var messages = await _context.Messages.Where(x =>ids.Contains(x.MessageId) &&x.ReceiverEmail == user.Email && !x.IsDeletedByReceiver &&!x.IsDraft).ToListAsync();
 
             foreach (var message in messages)
             {
