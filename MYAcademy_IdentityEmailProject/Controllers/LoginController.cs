@@ -196,7 +196,6 @@ namespace MYAcademy_IdentityEmailProject.Controllers
 
             HttpContext.Session.SetString("PendingUserId", user.Id);
 
-            // Yeni doğrulama kodu üret.
             user.ValidCode = RandomNumberGenerator.GetInt32(100000, 1000000);
             user.ValidCodeExpiration = DateTime.UtcNow.AddMinutes(1);
             var updateResult = await _userManager.UpdateAsync(user);
@@ -261,7 +260,6 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user == null || user.EmailConfirmed)
                 return RedirectToAction(nameof(SignIn));
 
-            // Kod formatını kontrol et.
             if (string.IsNullOrWhiteSpace(model.Code) ||
                 model.Code.Length != 6 ||
                 !model.Code.All(char.IsDigit))
@@ -276,7 +274,6 @@ namespace MYAcademy_IdentityEmailProject.Controllers
                 return View(model);
             }
 
-            // Kodun doğruluğunu ve süresini kontrol et.
             if (!int.TryParse(model.Code, out int enteredCode) ||enteredCode != user.ValidCode ||user.ValidCodeExpiration == null ||user.ValidCodeExpiration < DateTime.UtcNow)
             {
                 ModelState.AddModelError("Code","Doğrulama kodu hatalı veya süresi dolmuş.");
@@ -289,7 +286,6 @@ namespace MYAcademy_IdentityEmailProject.Controllers
                 return View(model);
             }
 
-            // Doğrulama başarılı.
             user.EmailConfirmed = true;
             user.ValidCode = 0;
             user.ValidCodeExpiration = null;
@@ -318,7 +314,6 @@ namespace MYAcademy_IdentityEmailProject.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> GenerateNewCode()
         {
-            // Session üzerinden bekleyen kullanıcıyı bul.
             var userId = HttpContext.Session.GetString("PendingUserId");
 
             if (string.IsNullOrEmpty(userId))
@@ -335,10 +330,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
                 return RedirectToAction(nameof(SignIn));
             }
 
-            // Yeni doğrulama kodu oluştur.
             user.ValidCode = RandomNumberGenerator.GetInt32(100000, 1000000);
-
-            // Yeni kodun geçerlilik süresi.
             user.ValidCodeExpiration = DateTime.UtcNow.AddMinutes(1);
 
             var result = await _userManager.UpdateAsync(user);
@@ -349,7 +341,6 @@ namespace MYAcademy_IdentityEmailProject.Controllers
                 return RedirectToAction(nameof(VerifyEmail));
             }
 
-            // Yeni kodu e-posta ile gönder.
             await SendVerificationEmail(user);
 
             TempData["Success"] = "Yeni doğrulama kodunuz e-posta adresinize gönderildi.";
