@@ -79,8 +79,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
                 {
                     await model.ProfileImage.CopyToAsync(stream);
                 }
-
-                // Önceki profil fotoğrafını sil
+                
                 if (!string.IsNullOrEmpty(user.ImageUrl))
                 {
                     var oldImagePath = Path.Combine(
